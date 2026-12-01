@@ -13,7 +13,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: function Render() {
-    const [selected, setSelected] = useState("All");
+    const [selected, setSelected] = useState("Featured");
     return <CategoryFilter categories={catalogCategories()} selected={selected} onSelect={setSelected} />;
   },
 };

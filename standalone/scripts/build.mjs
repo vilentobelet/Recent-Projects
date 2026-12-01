@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { copyFileSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -54,6 +54,10 @@ html = html
 writeFileSync(join(pagesDir, "index.html"), html);
 writeFileSync(join(repoRoot, "outputs/notion-product-badge.html"), html);
 writeFileSync(join(pagesDir, ".nojekyll"), "");
+
+// Password-protected case studies: ciphertext only (see scripts/encrypt-case-studies.mjs).
+const lockedDir = join(siteRoot, "locked-case-studies");
+if (existsSync(lockedDir)) cpSync(lockedDir, join(pagesDir, "locked"), { recursive: true });
 
 for (const name of readdirSync(pagesDir)) {
   if (name === "assets") rmSync(join(pagesDir, name), { recursive: true, force: true });

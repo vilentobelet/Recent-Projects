@@ -39,3 +39,13 @@ outputs/pages/
 
 # Storybook
 storybook-static/
+
+# Case studies: the raw sources and assets stay on this machine. Only the encrypted
+# bundle in site/locked-case-studies/ is public (see standalone/scripts/encrypt-case-studies.mjs).
+site/components/case-study/
+site/content/case-studies/
+site/public/case-studies/
+site/.case-study-originals/
+site/.case-study-password
+site/.case-bundle/
+Docs/HISLOVERS_*.md

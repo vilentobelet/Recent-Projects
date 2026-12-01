@@ -11,7 +11,7 @@ export function projectByName(name: string) {
 
 export function catalogCategories() {
   const tags = sampleProjects.flatMap((project) => tagsFromIndustry(project.industry));
-  return ["All", ...[...new Set(tags)]];
+  return ["Featured", "All", ...[...new Set(tags)]];
 }
 
 export function catalogLink(kind: "site" | "figma") {

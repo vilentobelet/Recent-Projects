@@ -31,12 +31,13 @@ Each project supports:
 - Browser tab uses a peach four-point sparkle on a dark brown square.
 - Owner badge: avatar, `Vitaliy Diduh`, and LinkedIn `in` mark in the header action row.
 - A matching `My portfolio` badge links to `https://vitaliydiduh.com/` and uses the portfolio site's favicon.
+- The footer links to Behance (`https://www.behance.net/vilento_belet`), GitHub (`https://github.com/vilentobelet`), and Dribbble (`https://dribbble.com/Belet`).
 - Categories are generated from all unique project tags and include `All`.
 - Selecting a category shows only matching projects.
 - Category pills are compact on desktop; the selected pill has a clean orange fill without glow.
 - Cards view is the default for a new browser session.
 - The owner badge, portfolio badge, and Cards/Compact toggle are equal-height controls aligned with the `Recent Projects.` headline on desktop.
-- View mode, selected category, and scroll position persist within the browser session.
+- View mode, selected category, and scroll position persist within the browser session. In a new session, the star-shaped Featured filter before `All` is selected by default and shows only featured projects.
 - Cards view uses two columns on desktop and one column on mobile. Cards fill left to right, then the next row (not masonry).
 - Compact view uses a two-column row from 768px (identity | actions) and stacks on phones. Titles stay on one truncated line; long URLs show host plus short path segments (Figma file keys are omitted), with the full URL in the tooltip.
 - Industry tags appear directly below Product Idea and remain visually secondary.
@@ -46,7 +47,10 @@ Each project supports:
 - A clear `Open` action opens the resource in a new tab. For Figma/Prototype cards with a password, `Open` copies the password in the same click (before navigation) and shows a `Password copied` toast. Site cards never write to the clipboard on Open.
 - Password copy uses a toast only, so the row does not shift.
 - Empty passwords render no key control.
-- When a password exists, a single key icon (with an orange presence dot) sits in the link row as a manual copy fallback. Hover shows the password; click copies it. There is no separate password row.
+- The HisLovers card uses a centered `Read case study →` action in Cards view and a reserved icon slot left of the access pill in Compact view. Opening it navigates to a case-study page (`?case=HisLovers`) with the title `HisLovers - Case Study.`, the period `Mar 2023 - Aug 2024 · 1 yr 6 mos`, and an X control that returns to the board.
+- The HisLovers case study includes image galleries in Solution (design screens) and Impact (results). Files live in `site/public/case-studies/hislovers/`; missing files show labeled placeholders.
+- The `RoadManTech - RMT` card also opens a local case study (`?case=RoadManTech+-+RMT`) inside the same board shell. The RMT card under HisLovers → Other projects opens this case study in the same tab instead of the external Figma file. It uses the supplied legacy Project Planner screenshot, verified public product context and an interactive final-product gallery with 97 screenshots across fifteen groups: Login, Forgot password, Road segment quickview, Pen tool · Map view, Preservation Treatment Edit, Road Creator, PCI Scores, Task Overview, AI Assistant, Notifications, Create Organization, User Manager + email invitation, Impersonation, Profile view, and 24 role-based navigation states. Each image opens at full resolution. RMT was intentionally scoped as desktop-only for secured organization-managed workflows, SSO configuration and operational administration. Supplied screens containing personal data, chat content, API/configuration values, passwords, reset URLs or invitation credentials must be redacted and security-reviewed before any public release. The owner role, timeline, process evidence and outcomes remain pending documentation. RMT assets live in `site/public/case-studies/rmt/`.
+- The `bloBrew` card opens a dedicated local case study at `?case=bloBrew`. It follows the HisLovers interaction language with an animated hero, an auto-advancing four-step product tour, a fixed back-to-top control, responsive section scaffolding and reduced-motion fallbacks. A dedicated Brand identity chapter presents ten supplied brand-book pages (mission, mark, logo overview and anatomy, logo variants, colors, typography, responsive navigation and print/bottle use) in an accessible tabbed gallery, plus the documented palette tokens. The bloBrew card under HisLovers → Other projects opens this case study in the same tab instead of the external Figma file. Brand-identity authorship is verified; the broader product role, timeline and impact remain explicit placeholders.
 
 ## Owner experience
 
@@ -91,6 +95,8 @@ Each project supports:
 - `POST /api/products/reorder`
 - `GET /api/profile`
 - `PUT /api/profile`
+- `GET /api/case-studies/prototypes?case=HisLovers` (public: desktop and mobile prototype link + password)
+- `PUT /api/case-studies/prototypes?case=HisLovers` (owner only, `x-admin-token`)
 - `POST /api/logos`
 - `GET /api/logos/:key`
 - `GET /api/admin/check`

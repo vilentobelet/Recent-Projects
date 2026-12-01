@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "preview": "node scripts/preview.mjs"
+    "preview": "node scripts/preview.mjs",
+    "encrypt-case-studies": "node scripts/encrypt-case-studies.mjs"
   },
   "devDependencies": {
     "esbuild": "0.25.12",

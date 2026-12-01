@@ -1,8 +1,12 @@
 "use client";
 
-import { CSSProperties, FormEvent, KeyboardEvent, MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, ExternalLink, Globe2, GripVertical, ImagePlus, KeyRound, Layers3, LayoutGrid, Link2, LoaderCircle, LockKeyhole, PackagePlus, Pencil, Plus, Rows3, Save, Sparkles, Trash2, UserRound, X } from "lucide-react";
+import { CSSProperties, FormEvent, KeyboardEvent, MouseEvent, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { ArrowRight, BookOpen, CalendarDays, Check, ExternalLink, Globe2, GripVertical, ImagePlus, KeyRound, Layers3, LayoutGrid, Link2, LoaderCircle, LockKeyhole, PackagePlus, Pencil, Plus, Rows3, Save, Sparkles, Star, Trash2, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
+
+import { HisLoversCaseStudy, OTHER_PROJECT_NAMES, PUBLIC_LOCKED_CASES } from "@/components/case-study/hislovers-case-study";
+import { RmtCaseStudy } from "@/components/case-study/rmt-case-study";
+import { BloBrewCaseStudy } from "@/components/case-study/blobrew-case-study";
 
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
@@ -26,10 +30,138 @@ type LinkKind = "Site" | "Figma" | "Prototype";
 export type Product = { id: number; industry: string; name: string; idea: string; link: string; password: string; color: ProductColor; logoUrl: string; featured: boolean | number; sortOrder: number };
 type ProductDraft = Omit<Product, "id" | "sortOrder">;
 const EMPTY_DRAFT: ProductDraft = { industry: "", name: "", idea: "", link: "", password: "", color: "orange", logoUrl: "", featured: false };
+const DEFAULT_CATEGORY = "Featured";
+const CATEGORY_PREFERENCE_KEY = "product-badge-category-v2";
 type BoardProfile = { linkedinUrl: string; avatarUrl: string };
 const EMPTY_PROFILE: BoardProfile = { linkedinUrl: "", avatarUrl: "" };
 const PORTFOLIO_URL = "https://vitaliydiduh.com/";
 const PORTFOLIO_FAVICON_URL = "https://framerusercontent.com/images/Uwv9M4ULthNabbANJCvPkyWWw70.png";
+const FOOTER_LINKS = [
+  { label: "Behance", href: "https://www.behance.net/vilento_belet" },
+  { label: "GitHub", href: "https://github.com/vilentobelet" },
+  { label: "Dribbble", href: "https://dribbble.com/Belet" },
+] as const;
+type CaseStudyImage = { src?: string; alt: string; caption: string; span?: "half" | "full" };
+type CaseStudySection = {
+  index: string;
+  title: string;
+  headline?: string;
+  stats?: { value: string; label: string }[];
+  paragraphs?: string[];
+  bullets?: string[];
+  images?: CaseStudyImage[];
+};
+type CaseStudy = { kicker: string; period: string; sections: CaseStudySection[] };
+const CASE_STUDIES: Record<string, CaseStudy> = {
+  bloBrew: {
+    kicker: "Product case study",
+    period: "Case study in progress",
+    sections: [],
+  },
+  "RoadManTech - RMT": {
+    kicker: "Product case study",
+    period: "Case study in progress",
+    sections: [],
+  },
+  // Rendered by the dedicated HisLovers component (encrypted in public builds); no draft text here.
+  HisLovers: {
+    kicker: "Product case study",
+    period: "Mar 2023 - Aug 2024 · 1 yr 6 mos",
+    sections: [],
+  },
+};
+
+// Case studies are local-only until redacted and approved for publication.
+// They open only on a local development host, never on Pages or the live Site.
+function isLocalPreviewHost() {
+  if (import.meta.env.VITE_PUBLIC_PAGES === "true") return false;
+  if (typeof window === "undefined") return false;
+  const host = window.location.hostname;
+  return host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host === "::1" || host.endsWith(".localhost");
+}
+
+const subscribeToNothing = () => () => {};
+function useLocalPreview() {
+  return useSyncExternalStore(subscribeToNothing, isLocalPreviewHost, () => false);
+}
+
+function caseStudyNameFromUrl() {
+  const name = new URLSearchParams(window.location.search).get("case") ?? "";
+  if (!isLocalPreviewHost() && !PUBLIC_LOCKED_CASES.includes(name)) return "";
+  return CASE_STUDIES[name] ? name : "";
+}
+
+// A case-study deep link (?case=…#chapter) scrolls to its chapter itself; on reload the browser's
+// automatic scroll restore would run later and override it, so opt out only for that entry.
+if (typeof window !== "undefined" && "scrollRestoration" in history) {
+  const params = new URLSearchParams(window.location.search);
+  const hash = window.location.hash;
+  if (params.has("case") && hash.length > 1 && !hash.includes("=")) history.scrollRestoration = "manual";
+}
+
+function writeCaseStudyUrl(name: string) {
+  const url = new URL(window.location.href);
+  if (name) url.searchParams.set("case", name);
+  else url.searchParams.delete("case");
+  // Leaving a case study drops its chapter hash (#rmt-…); keep `#admin=` style hashes.
+  if (!name && url.hash && !url.hash.includes("=")) url.hash = "";
+  history.pushState({ caseStudy: name }, "", `${url.pathname}${url.search}${url.hash}`);
+}
+
+function CaseStudyImageFrame({ image }: { image: CaseStudyImage }) {
+  const [failed, setFailed] = useState(!image.src);
+  const showImage = Boolean(image.src) && !failed;
+  return (
+    <figure className={image.span === "full" ? "sm:col-span-2" : undefined}>
+      <div className={`overflow-hidden rounded-xl border border-white/[0.08] bg-black/40 ${image.span === "full" ? "aspect-[16/9] min-h-72" : "aspect-[4/3] min-h-56"}`}>
+        {showImage ? (
+          <img src={image.src} alt={image.alt} className="size-full object-cover object-top" onError={() => setFailed(true)} />
+        ) : (
+          <div className="grid size-full place-items-center gap-2 px-4 text-center">
+            <ImagePlus className="size-6 text-zinc-600" />
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-500">{image.caption}</p>
+            <p className="max-w-xs text-[0.7rem] leading-5 text-zinc-600">Drop a PNG or JPG at {image.src ?? "this slot"}</p>
+          </div>
+        )}
+      </div>
+      <figcaption className="mt-2 text-xs font-medium text-zinc-500">{image.caption}</figcaption>
+    </figure>
+  );
+}
+
+function CaseStudySections({ study }: { study: CaseStudy }) {
+  return (
+    <div className="space-y-4">
+      {study.sections.map((section) => (
+        <section key={section.index} className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4 sm:p-5">
+          <p className="mb-2 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-orange-400">{section.index} — {section.title}</p>
+          {section.headline ? <h3 className="mb-4 text-xl font-semibold tracking-[-0.03em] text-zinc-50 sm:text-2xl">{section.headline}</h3> : null}
+          {section.stats && section.stats.length > 0 ? (
+            <div className={`grid gap-2.5 ${section.stats.length > 2 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+              {section.stats.map((stat) => (
+                <div key={stat.label} className="rounded-xl border border-orange-500/20 bg-orange-500/[0.07] px-3.5 py-3">
+                  <p className="text-2xl font-semibold tracking-[-0.04em] text-orange-300">{stat.value}</p>
+                  <p className="mt-1 text-xs font-medium uppercase tracking-[0.08em] text-zinc-400">{stat.label}</p>
+                </div>
+              ))}
+            </div>
+          ) : null}
+          {section.paragraphs?.map((paragraph) => <p key={paragraph} className="mt-3 text-sm leading-6 text-zinc-300">{paragraph}</p>)}
+          {section.bullets && section.bullets.length > 0 ? (
+            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-6 text-zinc-300">
+              {section.bullets.map((item) => <li key={item}>{item}</li>)}
+            </ul>
+          ) : null}
+          {section.images && section.images.length > 0 ? (
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {section.images.map((image) => <CaseStudyImageFrame key={image.caption} image={image} />)}
+            </div>
+          ) : null}
+        </section>
+      ))}
+    </div>
+  );
+}
 
 function tagsFromIndustry(value: string) { return value.split(",").map((tag) => tag.trim()).filter(Boolean); }
 
@@ -282,7 +414,52 @@ function ProductForm({ initial, saving, token, onSave, onCancel, submitLabel }: 
   );
 }
 
-function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId, overId, onDragStart, onDragOver, onDrop, onDragEnd, onPointerMove, onPointerDrop }: { product: Product; viewMode: ViewMode; isAdmin: boolean; token: string; onChanged: () => Promise<void>; draggingId: number | null; overId: number | null; onDragStart: (id: number) => void; onDragOver: (id: number) => void; onDrop: (id: number) => void; onDragEnd: () => void; onPointerMove: (x: number, y: number) => void; onPointerDrop: () => void }) {
+/** Case study header action: opens the project's own link, copying its password first like the card's Open button. */
+function OpenProjectButton({ product }: { product: Product }) {
+  const linkKind = getLinkKind(product.link);
+  const fullLink = normaliseLink(product.link);
+  function open(event: MouseEvent<HTMLAnchorElement>) {
+    if (!product.password || linkKind === "Site") return;
+    event.preventDefault();
+    void navigator.clipboard.writeText(product.password).then(() => toast.success("Password copied")).catch(() => toast.error("Could not copy password"));
+    window.open(fullLink, "_blank", "noopener,noreferrer");
+  }
+  return (
+    <a
+      href={fullLink}
+      target="_blank"
+      rel="noreferrer"
+      onClick={open}
+      title={product.password && linkKind !== "Site" ? `Copies the password, then opens ${fullLink}` : `Open ${fullLink}`}
+      className="inline-flex h-12 items-center gap-2 rounded-2xl border border-orange-500/40 bg-orange-500/10 px-4 text-sm font-semibold text-orange-200 transition hover:border-orange-400 hover:bg-orange-500 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/60"
+    >
+      <ExternalLink className="size-4" /> Open Project
+    </a>
+  );
+}
+
+// Outside a local dev host these case studies are still being written: their entry points open a short notice instead.
+const IN_PROGRESS_CASES = ["RoadManTech - RMT", "bloBrew"];
+
+function CaseStudyInProgressDialog({ product, open, onOpenChange }: { product: Product; open: boolean; onOpenChange: (open: boolean) => void }) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="border-white/10 bg-[#202020] text-white sm:max-w-md">
+        <DialogHeader>
+          <span className="mx-auto mb-2 grid size-12 place-items-center rounded-2xl border border-orange-500/30 bg-orange-500/10 text-orange-300 sm:mx-0"><BookOpen aria-hidden="true" className="size-5" /></span>
+          <DialogTitle className="text-xl tracking-[-0.02em]">Case study in progress</DialogTitle>
+          <DialogDescription className="leading-6 text-zinc-400">I’m still writing up the {product.name} case study. Until it’s ready, you can open the project itself.</DialogDescription>
+        </DialogHeader>
+        <DialogFooter className="gap-2 sm:justify-end">
+          <Button type="button" variant="ghost" onClick={() => onOpenChange(false)} className="h-12 rounded-2xl px-4 text-zinc-300 hover:bg-white/5 hover:text-white">Close</Button>
+          {product.link ? <OpenProjectButton product={product} /> : null}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId, overId, onDragStart, onDragOver, onDrop, onDragEnd, onPointerMove, onPointerDrop, onOpenCaseStudy }: { product: Product; viewMode: ViewMode; isAdmin: boolean; token: string; onChanged: () => Promise<void>; draggingId: number | null; overId: number | null; onDragStart: (id: number) => void; onDragOver: (id: number) => void; onDrop: (id: number) => void; onDragEnd: () => void; onPointerMove: (x: number, y: number) => void; onPointerDrop: () => void; onOpenCaseStudy: (name: string) => void }) {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [faviconFailed, setFaviconFailed] = useState(false);
@@ -366,6 +543,28 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
       </Tooltip>
     </TooltipProvider>
   ) : null;
+  const localPreview = useLocalPreview();
+  const caseStudy = localPreview || PUBLIC_LOCKED_CASES.includes(product.name) ? CASE_STUDIES[product.name] : undefined;
+  const inProgress = !caseStudy && IN_PROGRESS_CASES.includes(product.name);
+  const [progressOpen, setProgressOpen] = useState(false);
+  const readCaseStudy = () => (inProgress ? setProgressOpen(true) : onOpenCaseStudy(product.name));
+  const progressDialog = inProgress ? <CaseStudyInProgressDialog product={product} open={progressOpen} onOpenChange={setProgressOpen} /> : null;
+  const compactCaseStudySlot = (
+    <div className="grid size-9 shrink-0 place-items-center">
+      {caseStudy || inProgress ? (
+        <TooltipProvider delayDuration={180}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button type="button" aria-label="Case study" onClick={readCaseStudy} className="grid size-9 place-items-center rounded-lg text-[var(--card-accent)] transition hover:bg-white/5">
+                <BookOpen className="size-4" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="top" sideOffset={8} className="bg-zinc-100 text-zinc-900">Case study</TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      ) : null}
+    </div>
+  );
 
   return (
     <article
@@ -386,7 +585,7 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
                 <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl border border-[var(--card-border)] bg-[var(--card-soft)] text-[var(--card-accent)]">{product.logoUrl ? <img src={product.logoUrl} alt="" className="size-full object-cover" /> : <Layers3 className="size-4" />}</span>
                 <div className="min-w-0 flex-1 overflow-hidden">
                   <div className="flex min-w-0 items-center gap-2">
-                    <h2 className="min-w-0 flex-1 truncate text-base font-semibold text-zinc-50">{product.name}</h2>
+                    <h2 className="min-w-0 truncate text-base font-semibold text-zinc-50">{product.name}</h2>
                     {Boolean(product.featured) && <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-orange-500/30 bg-orange-500/15 px-1.5 py-px text-[0.6rem] font-semibold uppercase tracking-[0.07em] text-orange-300"><Sparkles className="size-2.5" />Featured</span>}
                   </div>
                   <p className="mt-0.5 line-clamp-2 text-sm leading-5 text-zinc-400 md:line-clamp-1">{product.idea}</p>
@@ -394,10 +593,13 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
                 </div>
               </div>
               <div className="flex min-w-0 w-full flex-col gap-2">
-                <div className="flex min-w-0 w-full items-center gap-1.5">
-                  <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden rounded-xl border border-white/[0.07] bg-black/20 px-2 py-1.5">{favicon}{linkText}{kindBadge}</div>
-                  {passwordActions}
-                  {openButton}
+                <div className="flex min-w-0 w-full items-center gap-2.5">
+                  {compactCaseStudySlot}
+                  <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                    <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden rounded-xl border border-white/[0.07] bg-black/20 px-2 py-1.5">{favicon}{linkText}{kindBadge}</div>
+                    {passwordActions}
+                    {openButton}
+                  </div>
                 </div>
                 {adminTools}
               </div>
@@ -406,7 +608,7 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
             <div className="mb-3.5 flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl border border-[var(--card-border)] bg-[var(--card-soft)] text-[var(--card-accent)]">{product.logoUrl ? <img src={product.logoUrl} alt="" className="size-full object-cover" /> : <Layers3 className="size-4" />}</span>
-                <div className="min-w-0"><div className="mb-1 flex flex-wrap gap-1.5">{Boolean(product.featured) && <span className="inline-flex items-center gap-1 rounded-md border border-orange-500/30 bg-orange-500/15 px-1.5 py-px text-[0.6rem] font-semibold uppercase tracking-[0.07em] text-orange-300"><Sparkles className="size-2.5" />Featured</span>}</div><h2 className="min-w-0 truncate text-lg font-semibold tracking-[-0.025em] text-zinc-50">{product.name}</h2></div>
+                <div className="min-w-0"><div className="mb-1 flex flex-wrap items-center gap-1.5">{Boolean(product.featured) && <span className="inline-flex items-center gap-1 rounded-md border border-orange-500/30 bg-orange-500/15 px-1.5 py-px text-[0.6rem] font-semibold uppercase tracking-[0.07em] text-orange-300"><Sparkles className="size-2.5" />Featured</span>}</div><h2 className="min-w-0 truncate text-lg font-semibold tracking-[-0.025em] text-zinc-50">{product.name}</h2></div>
               </div>
               {adminTools}
             </div>
@@ -418,9 +620,20 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
                 {passwordActions}
                 {openButton}
               </div>
+            {caseStudy || inProgress ? (
+              <button
+                type="button"
+                onClick={readCaseStudy}
+                className="group/study mt-3.5 flex w-full items-center justify-center border-t border-white/[0.08] pt-3.5 text-sm font-medium text-[var(--card-accent)] underline-offset-4 hover:underline"
+              >
+                Read case study
+                <ArrowRight className="ml-1 size-4 transition-transform duration-200 group-hover/study:translate-x-1" />
+              </button>
+            ) : null}
           </>
         )}
       </div>
+      {progressDialog}
     </article>
   );
 }
@@ -433,8 +646,9 @@ export default function ProductBoard() {
   const [token, setToken] = useState("");
   const [adding, setAdding] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [activeCategory, setActiveCategory] = useState("All");
+  const [activeCategory, setActiveCategory] = useState(DEFAULT_CATEGORY);
   const [viewMode, setViewMode] = useState<ViewMode>("cards");
+  const [activeCase, setActiveCase] = useState("");
   const [preferencesReady, setPreferencesReady] = useState(false);
   const [draggingId, setDraggingId] = useState<number | null>(null);
   const [overId, setOverId] = useState<number | null>(null);
@@ -446,6 +660,25 @@ export default function ProductBoard() {
     window.addEventListener("hashchange", applyAdminToken);
     return () => window.removeEventListener("hashchange", applyAdminToken);
   }, []);
+  useEffect(() => {
+    const applyCase = () => setActiveCase(caseStudyNameFromUrl());
+    applyCase();
+    window.addEventListener("popstate", applyCase);
+    return () => window.removeEventListener("popstate", applyCase);
+  }, []);
+  useEffect(() => {
+    if (!activeCase) return;
+    const onKey = (event: { key: string }) => {
+      if (event.key !== "Escape") return;
+      writeCaseStudyUrl("");
+      setActiveCase("");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activeCase]);
+  useEffect(() => {
+    document.title = activeCase ? `${activeCase} - Case Study` : "Product Badge Board";
+  }, [activeCase]);
   const loadProducts = useCallback(async () => {
     try { const response = await boardFetch("/api/products", { cache: "no-store" }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Could not load products"); setProducts(payload.products); setError(""); }
     catch (loadError) { setError(loadError instanceof Error ? loadError.message : "Could not load products"); }
@@ -459,13 +692,13 @@ export default function ProductBoard() {
   useEffect(() => { void loadProfile(); }, [loadProfile]);
   useEffect(() => {
     const savedMode = sessionStorage.getItem("product-badge-view-mode");
-    const savedCategory = sessionStorage.getItem("product-badge-category");
+    const savedCategory = sessionStorage.getItem(CATEGORY_PREFERENCE_KEY);
     if (savedMode === "compact" || savedMode === "cards") setViewMode(savedMode);
     if (savedCategory) setActiveCategory(savedCategory);
     setPreferencesReady(true);
   }, []);
   useEffect(() => { if (preferencesReady) sessionStorage.setItem("product-badge-view-mode", viewMode); }, [preferencesReady, viewMode]);
-  useEffect(() => { if (preferencesReady) sessionStorage.setItem("product-badge-category", activeCategory); }, [activeCategory, preferencesReady]);
+  useEffect(() => { if (preferencesReady) sessionStorage.setItem(CATEGORY_PREFERENCE_KEY, activeCategory); }, [activeCategory, preferencesReady]);
   useEffect(() => {
     if (!preferencesReady) return;
     let frame = 0;
@@ -475,9 +708,20 @@ export default function ProductBoard() {
   }, [preferencesReady]);
   useEffect(() => {
     if (!preferencesReady || loading || scrollRestored.current) return;
+    if (activeCase) {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        // Deep links such as ?case=…#rmt-challenge land on that chapter; otherwise start at the top.
+        const hashId = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+        const target = hashId && !hashId.includes("=") ? document.getElementById(hashId) : null;
+        if (target) target.scrollIntoView({ block: "start" });
+        else window.scrollTo({ top: 0 });
+        scrollRestored.current = true;
+      }));
+      return;
+    }
     const saved = Number(sessionStorage.getItem("product-badge-scroll") ?? 0);
     requestAnimationFrame(() => requestAnimationFrame(() => { window.scrollTo({ top: Number.isFinite(saved) ? saved : 0 }); scrollRestored.current = true; }));
-  }, [activeCategory, loading, preferencesReady, viewMode]);
+  }, [activeCase, activeCategory, loading, preferencesReady, viewMode]);
   useEffect(() => {
     if (!token) return;
     void boardFetch("/api/admin/check", { headers: { "x-admin-token": token } }).then((response) => { if (response.ok) return; sessionStorage.removeItem("product-badge-admin"); setToken(""); toast.error("Admin link is invalid"); }).catch(() => { sessionStorage.removeItem("product-badge-admin"); setToken(""); toast.error("Admin link is invalid"); });
@@ -574,49 +818,97 @@ export default function ProductBoard() {
 
   const categories = useMemo(() => {
     const seen = new Set<string>();
-    return ["All", ...products.flatMap((product) => tagsFromIndustry(product.industry)).filter((tag) => { const key = tag.toLocaleLowerCase(); if (seen.has(key)) return false; seen.add(key); return true; })];
+    return [DEFAULT_CATEGORY, "All", ...products.flatMap((product) => tagsFromIndustry(product.industry)).filter((tag) => { const key = tag.toLocaleLowerCase(); if (seen.has(key)) return false; seen.add(key); return true; })];
   }, [products]);
-  const selectedCategory = categories.some((category) => category.toLocaleLowerCase() === activeCategory.toLocaleLowerCase()) ? activeCategory : "All";
-  const visibleProducts = useMemo(() => selectedCategory === "All" ? products : products.filter((product) => tagsFromIndustry(product.industry).some((tag) => tag.toLocaleLowerCase() === selectedCategory.toLocaleLowerCase())), [products, selectedCategory]);
+  const selectedCategory = categories.some((category) => category.toLocaleLowerCase() === activeCategory.toLocaleLowerCase()) ? activeCategory : DEFAULT_CATEGORY;
+  const visibleProducts = useMemo(() => {
+    if (selectedCategory === "All") return products;
+    if (selectedCategory === DEFAULT_CATEGORY) return products.filter((product) => Boolean(product.featured));
+    return products.filter((product) => tagsFromIndustry(product.industry).some((tag) => tag.toLocaleLowerCase() === selectedCategory.toLocaleLowerCase()));
+  }, [products, selectedCategory]);
   const productCount = useMemo(() => `${products.length} ${products.length === 1 ? "product" : "products"}`, [products.length]);
+  const activeStudy = activeCase ? CASE_STUDIES[activeCase] : null;
+  const activeProduct = activeStudy ? products.find((product) => product.name === activeCase) : undefined;
+
+  function openCaseStudy(name: string) {
+    writeCaseStudyUrl(name);
+    setActiveCase(name);
+    window.scrollTo({ top: 0 });
+  }
+
+  function closeCaseStudy() {
+    writeCaseStudyUrl("");
+    setActiveCase("");
+  }
   return (
     <main className="min-h-screen bg-[#111111] text-white selection:bg-orange-500/30">
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_15%_0%,rgba(249,115,22,.12),transparent_30%),radial-gradient(circle_at_100%_35%,rgba(255,255,255,.04),transparent_28%)]" />
       <div className="relative mx-auto w-full max-w-[1180px] px-4 py-5 sm:px-7 sm:py-7 lg:px-8">
         <header className="mb-6 sm:mb-7">
-          <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-orange-400"><span className="h-px w-7 bg-orange-500" />Product access board</div>
+          <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-orange-400"><span className="h-px w-7 bg-orange-500" />{activeStudy ? "Selected work" : "Product access board"}</div>
           <div className="relative flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-            <div className="min-w-0 pr-24 lg:pr-0"><h1 className="max-w-2xl text-3xl font-semibold tracking-[-0.045em] text-zinc-50 sm:text-4xl">Recent Projects.</h1><p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-zinc-500"><Globe2 className="size-4" /> {loading ? "Loading products…" : productCount}{isAdmin && <span className="ml-1 inline-flex items-center gap-1.5 rounded-full border border-orange-500/20 bg-orange-500/10 px-2.5 py-1 text-xs font-medium text-orange-300"><LockKeyhole className="size-3" /> Owner mode</span>}</p></div>
+            <div key={activeStudy ? "case-title" : "board-title"} className="board-view-in min-w-0 pr-24 lg:pr-0"><h1 className="max-w-2xl text-3xl font-semibold tracking-[-0.045em] text-zinc-50 sm:text-4xl">{activeStudy ? `${activeCase} - Case Study.` : "Recent Projects."}</h1><p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-zinc-500">{activeStudy ? <><CalendarDays className="size-4" /> {activeStudy.period}</> : <><Globe2 className="size-4" /> {loading ? "Loading products…" : productCount}</>}{isAdmin && <span className="ml-1 inline-flex items-center gap-1.5 rounded-full border border-orange-500/20 bg-orange-500/10 px-2.5 py-1 text-xs font-medium text-orange-300"><LockKeyhole className="size-3" /> Owner mode</span>}</p></div>
           <div className="flex flex-wrap items-center gap-2 self-start">
             <div className="flex flex-wrap items-center gap-2">
-              <OwnerProfile profile={profile} isAdmin={isAdmin} token={token} onSaved={setProfile} />
-              <PortfolioBadge />
-              {!loading && <div className="absolute right-0 top-0 flex h-12 shrink-0 items-center rounded-2xl border border-white/[0.08] bg-white/[0.03] p-1 lg:static" role="group" aria-label="Project view">
+              {activeStudy ? (
+                activeProduct ? <OpenProjectButton product={activeProduct} /> : null
+              ) : (
+                <>
+                  <OwnerProfile profile={profile} isAdmin={isAdmin} token={token} onSaved={setProfile} />
+                  <PortfolioBadge />
+                </>
+              )}
+              {!loading && !activeStudy && <div className="absolute right-0 top-0 flex h-12 shrink-0 items-center rounded-2xl border border-white/[0.08] bg-white/[0.03] p-1 lg:static" role="group" aria-label="Project view">
                 <button type="button" aria-label="Cards view" aria-pressed={viewMode === "cards"} onClick={() => setViewMode("cards")} className={`inline-flex h-10 items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold transition ${viewMode === "cards" ? "bg-orange-500 text-zinc-950" : "text-zinc-500 hover:bg-white/5 hover:text-zinc-200"}`}><LayoutGrid className="size-3.5" /><span className="hidden sm:inline">Cards</span></button>
                 <button type="button" aria-label="Compact view" aria-pressed={viewMode === "compact"} onClick={() => setViewMode("compact")} className={`inline-flex h-10 items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold transition ${viewMode === "compact" ? "bg-orange-500 text-zinc-950" : "text-zinc-500 hover:bg-white/5 hover:text-zinc-200"}`}><Rows3 className="size-3.5" /><span className="hidden sm:inline">Compact</span></button>
               </div>}
+              {activeStudy && <button type="button" aria-label="Close case study" title="Back to all projects" onClick={closeCaseStudy} className="absolute right-0 top-0 inline-flex size-12 shrink-0 items-center justify-center rounded-2xl border border-white/[0.1] bg-white/[0.04] text-zinc-300 transition hover:rotate-90 hover:border-orange-400/60 hover:bg-orange-500/10 hover:text-orange-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/60 motion-reduce:hover:rotate-0 lg:static"><X className="size-5" /></button>}
             </div>
-            {isAdmin && <Button onClick={() => setAdding(true)} className="h-11 rounded-xl bg-orange-500 px-4 text-zinc-950 shadow-[0_12px_30px_rgba(249,115,22,.18)] hover:bg-orange-400"><Plus /> Add product</Button>}
+            {isAdmin && !activeStudy && <Button onClick={() => setAdding(true)} className="h-11 rounded-xl bg-orange-500 px-4 text-zinc-950 shadow-[0_12px_30px_rgba(249,115,22,.18)] hover:bg-orange-400"><Plus /> Add product</Button>}
           </div>
           </div>
         </header>
-        {!loading && <div className="mb-5 sm:mb-6">
+        {!loading && !activeStudy && <div className="mb-5 sm:mb-6">
           <nav aria-label="Project categories" className="flex gap-1.5 overflow-x-auto pb-1">
             {categories.map((category) => {
               const active = selectedCategory.toLocaleLowerCase() === category.toLocaleLowerCase();
-              return <button key={category} type="button" aria-pressed={active} onClick={() => setActiveCategory(category)} className={`shrink-0 rounded-full border px-2.5 py-1.5 text-xs font-semibold transition sm:px-3 ${active ? "border-orange-500 bg-orange-500 text-zinc-950" : "border-white/[0.09] bg-white/[0.025] text-zinc-500 hover:border-orange-500/30 hover:bg-orange-500/[0.06] hover:text-zinc-200"}`}>{category}</button>;
+              const featured = category === DEFAULT_CATEGORY;
+              return <button key={category} type="button" aria-label={featured ? "Featured projects" : undefined} title={featured ? "Featured projects" : undefined} aria-pressed={active} onClick={() => setActiveCategory(category)} className={`inline-flex shrink-0 items-center justify-center rounded-full border py-1.5 text-xs font-semibold transition ${featured ? "w-8 px-0" : "px-2.5 sm:px-3"} ${active ? "border-orange-500 bg-orange-500 text-zinc-950" : "border-white/[0.09] bg-white/[0.025] text-zinc-500 hover:border-orange-500/30 hover:bg-orange-500/[0.06] hover:text-zinc-200"}`}>{featured ? <Star className="size-3.5" fill={active ? "currentColor" : "none"} aria-hidden="true" /> : category}</button>;
             })}
           </nav>
         </div>}
-        {error && <div className="mb-6 rounded-2xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-200">{error}</div>}
-        {adding && <article className="relative mb-3.5 overflow-hidden rounded-[1.4rem] border border-orange-500/25 bg-[#202020] p-5 shadow-[0_18px_55px_rgba(0,0,0,.22)] sm:p-6"><div className="mb-5 flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-orange-500/10 text-orange-400"><PackagePlus className="size-5" /></span><div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-orange-400">New card</p><h2 className="text-lg font-semibold">Add a product</h2></div></div><ProductForm initial={EMPTY_DRAFT} saving={saving} token={token} onSave={create} onCancel={() => setAdding(false)} submitLabel="Add product" /></article>}
-        <section aria-label="Products" aria-busy={loading} className={viewMode === "cards" ? "grid grid-flow-row grid-cols-1 items-start gap-3.5 md:grid-cols-2" : "grid grid-cols-1 items-start gap-2.5"}>
+        {error && !activeStudy && <div className="mb-6 rounded-2xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-200">{error}</div>}
+        {adding && !activeStudy && <article className="relative mb-3.5 overflow-hidden rounded-[1.4rem] border border-orange-500/25 bg-[#202020] p-5 shadow-[0_18px_55px_rgba(0,0,0,.22)] sm:p-6"><div className="mb-5 flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-orange-500/10 text-orange-400"><PackagePlus className="size-5" /></span><div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-orange-400">New card</p><h2 className="text-lg font-semibold">Add a product</h2></div></div><ProductForm initial={EMPTY_DRAFT} saving={saving} token={token} onSave={create} onCancel={() => setAdding(false)} submitLabel="Add product" /></article>}
+        <style>{`
+          @keyframes board-view-in { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+          .board-view-in { animation: board-view-in .45s cubic-bezier(.2,.7,.2,1) both; }
+          @media (prefers-reduced-motion: reduce) { .board-view-in { animation: none } }
+        `}</style>
+        {activeStudy ? (
+          <section key={`case-${activeCase}`} aria-label={`${activeCase} case study`} className="board-view-in">
+            {activeCase === "HisLovers" ? <HisLoversCaseStudy isAdmin={isAdmin} token={token} otherProjects={OTHER_PROJECT_NAMES.map((name) => products.find((product) => product.name === name)).filter((product): product is Product => Boolean(product))} /> : activeCase === "RoadManTech - RMT" ? <RmtCaseStudy /> : activeCase === "bloBrew" ? <BloBrewCaseStudy /> : <CaseStudySections study={activeStudy} />}
+          </section>
+        ) : (
+          <>
+        <section key="board" aria-label="Products" aria-busy={loading} className={`board-view-in ${viewMode === "cards" ? "grid grid-flow-row grid-cols-1 items-start gap-3.5 md:grid-cols-2" : "grid grid-cols-1 items-start gap-2.5"}`}>
           {loading && [0, 1, 2, 3].map((item) => <ProjectCardSkeleton key={item} viewMode={viewMode} />)}
-          {!loading && visibleProducts.map((product) => <ProductCard key={product.id} product={product} viewMode={viewMode} isAdmin={isAdmin} token={token} onChanged={loadProducts} draggingId={draggingId} overId={overId} onDragStart={(id) => { setDraggingId(id); setOverId(id); }} onDragOver={setOverId} onDrop={finishDrop} onDragEnd={() => { setDraggingId(null); setOverId(null); }} onPointerMove={trackPointer} onPointerDrop={() => finishDrop(overId)} />)}
+          {!loading && visibleProducts.map((product) => <ProductCard key={product.id} product={product} viewMode={viewMode} isAdmin={isAdmin} token={token} onChanged={loadProducts} draggingId={draggingId} overId={overId} onOpenCaseStudy={openCaseStudy} onDragStart={(id) => { setDraggingId(id); setOverId(id); }} onDragOver={setOverId} onDrop={finishDrop} onDragEnd={() => { setDraggingId(null); setOverId(null); }} onPointerMove={trackPointer} onPointerDrop={() => finishDrop(overId)} />)}
         </section>
         {!loading && !error && products.length > 0 && visibleProducts.length === 0 && <section className="grid min-h-48 place-items-center rounded-[1.6rem] border border-dashed border-white/10 bg-white/[0.02] px-6 text-center"><div><h2 className="text-lg font-semibold">No {selectedCategory} projects yet</h2><button type="button" onClick={() => setActiveCategory("All")} className="mt-2 text-sm font-semibold text-orange-400 hover:text-orange-300">Show all projects</button></div></section>}
         {!loading && !error && products.length === 0 && !adding && <section className="grid min-h-72 place-items-center rounded-[1.6rem] border border-dashed border-white/10 bg-white/[0.02] px-6 text-center"><div><span className="mx-auto mb-4 grid size-12 place-items-center rounded-2xl bg-orange-500/10 text-orange-400"><Sparkles className="size-5" /></span><h2 className="text-xl font-semibold">No products yet</h2><p className="mt-2 text-sm text-zinc-500">{isAdmin ? "Add the first product card to this board." : "The product board is being prepared."}</p>{isAdmin && <Button onClick={() => setAdding(true)} className="mt-5 rounded-xl bg-orange-500 text-zinc-950 hover:bg-orange-400"><Plus /> Add product</Button>}</div></section>}
-        <footer className="mt-8 flex items-center justify-between border-t border-white/[0.06] py-5 text-xs text-zinc-600"><span>Product Badge Board</span><span className="inline-flex items-center gap-1.5"><Check className="size-3.5 text-orange-500" /> Synced across devices</span></footer>
+          </>
+        )}
+        <footer className="mt-8 flex flex-col gap-3 border-t border-white/[0.06] py-5 text-xs text-zinc-600 sm:flex-row sm:items-center sm:justify-between">
+          <span>{activeStudy ? `${activeCase} · Product case study` : "Product Badge Board"}</span>
+          <nav aria-label="Profile links" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            {FOOTER_LINKS.map((link) => (
+              <a key={link.href} href={link.href} target="_blank" rel="noreferrer" className="-my-2 inline-flex min-h-11 items-center px-1 transition hover:text-orange-400">
+                {link.label}
+              </a>
+            ))}
+          </nav>
+          {activeStudy ? null : <span className="inline-flex items-center gap-1.5"><Check className="size-3.5 text-orange-500" /> Synced across devices</span>}
+        </footer>
       </div>
     </main>
   );
