@@ -437,6 +437,27 @@ function OpenProjectButton({ product }: { product: Product }) {
   );
 }
 
+// Outside a local dev host these case studies are still being written: their entry points open a short notice instead.
+const IN_PROGRESS_CASES = ["RoadManTech - RMT", "bloBrew"];
+
+function CaseStudyInProgressDialog({ product, open, onOpenChange }: { product: Product; open: boolean; onOpenChange: (open: boolean) => void }) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="border-white/10 bg-[#202020] text-white sm:max-w-md">
+        <DialogHeader>
+          <span className="mx-auto mb-2 grid size-12 place-items-center rounded-2xl border border-orange-500/30 bg-orange-500/10 text-orange-300 sm:mx-0"><BookOpen aria-hidden="true" className="size-5" /></span>
+          <DialogTitle className="text-xl tracking-[-0.02em]">Case study in progress</DialogTitle>
+          <DialogDescription className="leading-6 text-zinc-400">I’m still writing up the {product.name} case study. Until it’s ready, you can open the project itself.</DialogDescription>
+        </DialogHeader>
+        <DialogFooter className="gap-2 sm:justify-end">
+          <Button type="button" variant="ghost" onClick={() => onOpenChange(false)} className="h-12 rounded-2xl px-4 text-zinc-300 hover:bg-white/5 hover:text-white">Close</Button>
+          {product.link ? <OpenProjectButton product={product} /> : null}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId, overId, onDragStart, onDragOver, onDrop, onDragEnd, onPointerMove, onPointerDrop, onOpenCaseStudy }: { product: Product; viewMode: ViewMode; isAdmin: boolean; token: string; onChanged: () => Promise<void>; draggingId: number | null; overId: number | null; onDragStart: (id: number) => void; onDragOver: (id: number) => void; onDrop: (id: number) => void; onDragEnd: () => void; onPointerMove: (x: number, y: number) => void; onPointerDrop: () => void; onOpenCaseStudy: (name: string) => void }) {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -523,13 +544,17 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
   ) : null;
   const localPreview = useLocalPreview();
   const caseStudy = localPreview || PUBLIC_LOCKED_CASES.includes(product.name) ? CASE_STUDIES[product.name] : undefined;
+  const inProgress = !caseStudy && IN_PROGRESS_CASES.includes(product.name);
+  const [progressOpen, setProgressOpen] = useState(false);
+  const readCaseStudy = () => (inProgress ? setProgressOpen(true) : onOpenCaseStudy(product.name));
+  const progressDialog = inProgress ? <CaseStudyInProgressDialog product={product} open={progressOpen} onOpenChange={setProgressOpen} /> : null;
   const compactCaseStudySlot = (
     <div className="grid size-9 shrink-0 place-items-center">
-      {caseStudy ? (
+      {caseStudy || inProgress ? (
         <TooltipProvider delayDuration={180}>
           <Tooltip>
             <TooltipTrigger asChild>
-              <button type="button" aria-label="Case study" onClick={() => onOpenCaseStudy(product.name)} className="grid size-9 place-items-center rounded-lg text-[var(--card-accent)] transition hover:bg-white/5">
+              <button type="button" aria-label="Case study" onClick={readCaseStudy} className="grid size-9 place-items-center rounded-lg text-[var(--card-accent)] transition hover:bg-white/5">
                 <BookOpen className="size-4" />
               </button>
             </TooltipTrigger>
@@ -594,10 +619,10 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
                 {passwordActions}
                 {openButton}
               </div>
-            {caseStudy ? (
+            {caseStudy || inProgress ? (
               <button
                 type="button"
-                onClick={() => onOpenCaseStudy(product.name)}
+                onClick={readCaseStudy}
                 className="group/study mt-3.5 flex w-full items-center justify-center border-t border-white/[0.08] pt-3.5 text-sm font-medium text-[var(--card-accent)] underline-offset-4 hover:underline"
               >
                 Read case study
@@ -607,6 +632,7 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
           </>
         )}
       </div>
+      {progressDialog}
     </article>
   );
 }

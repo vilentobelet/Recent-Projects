@@ -1,5 +1,11 @@
 # Product Badge Board — Changelog
 
+## 2026-12-01 — Case study in progress popup; back-to-top timing
+
+- On the live board (GitHub Pages and the Site), "Read case study" on RoadManTech - RMT and bloBrew opens a "Case study in progress" popup with Open Project and Close, instead of hiding the entry point. Localhost still opens the local case studies.
+- HisLovers and bloBrew: the back-to-top control now appears as soon as the first section (opener card) is scrolled past.
+- The HisLovers password screen now tells a wrong password apart from a loading failure or an insecure (non-https) connection.
+
 ## 2026-12-01 — HisLovers password-protected on Pages; mobile QA fixes
 
 - GitHub Pages now shows HisLovers behind a password. "Read case study" opens a blurred screen with a password form; the right password decrypts and renders the case study in the browser. Wrong passwords are rejected; a correct one stays unlocked for the browser session.

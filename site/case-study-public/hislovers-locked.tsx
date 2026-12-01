@@ -55,8 +55,10 @@ async function deriveKey(password: string, meta: Meta) {
 }
 
 async function unlockWithKey(key: CryptoKey): Promise<Unlocked> {
+  const file = await fetchBytes("case.bin").catch(() => { throw new Error("load"); });
   // A wrong key fails the GCM tag check here, before anything runs.
-  const payload = JSON.parse(new TextDecoder().decode(await decrypt(key, await fetchBytes("case.bin")))) as Payload;
+  const plain = await decrypt(key, file).catch(() => { throw new Error("wrong"); });
+  const payload = JSON.parse(new TextDecoder().decode(plain)) as Payload;
 
   if (!document.getElementById("hl-case-css")) {
     const style = document.createElement("style");
@@ -164,17 +166,20 @@ export function HisLoversCaseStudy(_props: { isAdmin?: boolean; token?: string; 
     setError("");
     try {
       if (location.protocol === "file:") throw new Error("offline");
-      const metaResponse = await fetch(lockedUrl("meta.json"), { cache: "no-store" });
-      if (!metaResponse.ok) throw new Error("offline");
+      if (!crypto.subtle) throw new Error("insecure"); // Web Crypto exists only on https:// and localhost.
+      const metaResponse = await fetch(lockedUrl("meta.json"), { cache: "no-store" }).catch(() => { throw new Error("load"); });
+      if (!metaResponse.ok) throw new Error("load");
       const key = await deriveKey(password, (await metaResponse.json()) as Meta);
-      const result = await unlockWithKey(key).catch(() => { throw new Error("wrong"); });
+      const result = await unlockWithKey(key);
       try { sessionStorage.setItem(SESSION_KEY, toB64(await crypto.subtle.exportKey("raw", key))); } catch { /* storage blocked */ }
       setUnlocked(result);
     } catch (failure) {
-      setError(failure instanceof Error && failure.message === "offline"
-        ? "This case study opens on the online version of the portfolio."
-        : "That password didn’t work. Check it and try again.");
-      setPassword("");
+      const reason = failure instanceof Error ? failure.message : "";
+      setError(reason === "wrong" ? "That password didn’t work. Check it and try again."
+        : reason === "offline" ? "This case study opens on the online version of the portfolio."
+        : reason === "insecure" ? "This case study needs a secure (https) connection."
+        : "Couldn’t load the case study. Check your connection and try again.");
+      if (reason === "wrong") setPassword("");
       input.current?.focus();
     } finally {
       setBusy(false);
