@@ -1,5 +1,9 @@
 # Product Badge Board — Changelog
 
+## 2026-12-01 — GitHub Pages deploy waits for its artifact
+
+- Split the Pages workflow into a build job and a later deploy job. `deploy-pages` was starting in the same second as the upload and listing zero artifacts, so every re-run failed before the site updated.
+
 ## 2026-12-01 — RMT case study restructure
 
 - Added chapter 05 "Before & after": a Before/After toggle comparing the legacy Project Planner with the final road workspace, plus four observation → response cards that each switch the frame to the final screen they describe.
