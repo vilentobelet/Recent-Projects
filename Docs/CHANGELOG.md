@@ -1,5 +1,9 @@
 # Product Badge Board — Changelog
 
+## 2026-12-01 — HisLovers Solution pills alignment
+
+- The 5.1–5.7 jump pills in the Solution chapter now align the number and label on one text baseline.
+
 ## 2026-12-01 — GitHub Pages deploy waits for its artifact
 
 - Split the Pages workflow into a build job and a later deploy job. `deploy-pages` was starting in the same second as the upload and listing zero artifacts, so every re-run failed before the site updated.
