@@ -83,8 +83,21 @@ async function rebuild() {
   }
 }
 
+// macOS also reports reads (e.g. the build reading globals.css) as "change", which would loop
+// forever. Rebuild only when a file's modification time or size really changed.
+const seen = new Map();
+function changed(file) {
+  let stamp = "gone";
+  try { const info = statSync(file); stamp = `${info.mtimeMs}:${info.size}`; } catch { /* deleted */ }
+  if (seen.get(file) === stamp) return false;
+  seen.set(file, stamp);
+  return true;
+}
+
 for (const root of watchRoots) {
-  watch(root, { recursive: true }, () => {
-    void rebuild();
+  const isFile = statSync(root).isFile();
+  watch(root, { recursive: true }, (_event, name) => {
+    const file = isFile ? root : join(root, String(name ?? ""));
+    if (changed(file)) void rebuild();
   });
 }

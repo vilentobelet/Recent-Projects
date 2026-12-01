@@ -12,7 +12,13 @@ export default defineConfig({
   base: "./",
   plugins: [react()],
   resolve: {
-    alias: { "@": siteRoot },
+    alias: [
+      // Case-study sources are local-only. HisLovers ships as an encrypted, password-gated bundle;
+      // the others stay out of the public Pages artifact entirely.
+      { find: /^@\/components\/case-study\/hislovers-case-study$/, replacement: resolve(siteRoot, "case-study-public/hislovers-locked.tsx") },
+      { find: /^@\/components\/case-study\/.+$/, replacement: resolve(siteRoot, "case-study-public/stub.tsx") },
+      { find: "@", replacement: siteRoot },
+    ],
     dedupe: ["react", "react-dom"],
   },
   css: {
