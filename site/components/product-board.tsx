@@ -572,10 +572,10 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
       style={cardStyle}
       onDragOver={(event) => { if (!isAdmin) return; event.preventDefault(); onDragOver(product.id); }}
       onDrop={(event) => { if (!isAdmin) return; event.preventDefault(); onDrop(product.id); }}
-      className={`group relative w-full overflow-hidden border bg-[#202020] shadow-[0_18px_55px_rgba(0,0,0,.22)] transition duration-200 ${viewMode === "cards" ? "flex flex-col rounded-[1.4rem]" : "rounded-2xl"} ${draggingId === product.id ? "scale-[0.98] border-orange-500/30 opacity-45" : overId === product.id ? "border-orange-400 ring-2 ring-orange-500/35" : "border-white/[0.09] hover:-translate-y-0.5 hover:border-orange-500/25"}`}
+      className={`group relative w-full overflow-hidden border bg-[#202020] shadow-[0_18px_55px_rgba(0,0,0,.22)] transition duration-200 ${viewMode === "cards" ? `row-span-4 mb-3.5 rounded-[1.4rem] ${editing ? "" : "grid grid-rows-subgrid"}` : "rounded-2xl"} ${draggingId === product.id ? "scale-[0.98] border-orange-500/30 opacity-45" : overId === product.id ? "border-orange-400 ring-2 ring-orange-500/35" : "border-white/[0.09] hover:-translate-y-0.5 hover:border-orange-500/25"}`}
     >
       <div className="absolute inset-y-0 left-0 w-1 bg-[var(--card-accent)] opacity-90" />
-      <div className={`${viewMode === "cards" ? "flex flex-1 flex-col " : ""}${viewMode === "cards" || editing ? "p-4 sm:p-[1.125rem]" : "p-3 sm:p-3.5"}`}>
+      <div className={`${viewMode === "cards" && !editing ? "row-span-4 grid grid-rows-subgrid gap-y-0 " : ""}${viewMode === "cards" || editing ? "p-4 sm:p-[1.125rem]" : "p-3 sm:p-3.5"}`}>
         {editing ? (
           <ProductForm initial={{ industry: product.industry, name: product.name, idea: product.idea, link: product.link, password: product.password, color: product.color ?? "orange", logoUrl: product.logoUrl ?? "", featured: Boolean(product.featured) }} saving={saving} token={token} onSave={update} onCancel={() => setEditing(false)} submitLabel="Save changes" />
         ) : (
@@ -613,8 +613,8 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
               {adminTools}
             </div>
             <div className="mb-2.5"><p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-zinc-500">Product idea</p><p className="text-sm leading-5 text-zinc-300 [overflow-wrap:anywhere] md:[overflow-wrap:normal]">{product.idea}</p>{tagBadges}</div>
-            {/* mt-auto: cards in a row share one height, so the link row (and case-study link) sits at the bottom. */}
-            <div className="mt-auto flex min-w-0 items-center gap-1.5 rounded-xl border border-white/[0.07] bg-black/20 p-2.5">
+            {/* Cards share four subgrid rows (header, idea, link, case study) with their row neighbour, so link rows line up. */}
+            <div className="flex min-w-0 items-center gap-1.5 self-start rounded-xl border border-white/[0.07] bg-black/20 p-2.5">
                 {favicon}
                 {linkText}
                 {kindBadge}
@@ -891,7 +891,7 @@ export default function ProductBoard() {
           </section>
         ) : (
           <>
-        <section key="board" aria-label="Products" aria-busy={loading} className={`board-view-in ${viewMode === "cards" ? "grid grid-flow-row grid-cols-1 items-stretch gap-3.5 md:grid-cols-2" : "grid grid-cols-1 items-start gap-2.5"}`}>
+        <section key="board" aria-label="Products" aria-busy={loading} className={`board-view-in ${viewMode === "cards" ? `grid grid-flow-row grid-cols-1 gap-x-3.5 md:grid-cols-2 ${loading ? "gap-y-3.5" : "gap-y-0"}` : "grid grid-cols-1 items-start gap-2.5"}`}>
           {loading && [0, 1, 2, 3].map((item) => <ProjectCardSkeleton key={item} viewMode={viewMode} />)}
           {!loading && visibleProducts.map((product) => <ProductCard key={product.id} product={product} viewMode={viewMode} isAdmin={isAdmin} token={token} onChanged={loadProducts} draggingId={draggingId} overId={overId} onOpenCaseStudy={openCaseStudy} onDragStart={(id) => { setDraggingId(id); setOverId(id); }} onDragOver={setOverId} onDrop={finishDrop} onDragEnd={() => { setDraggingId(null); setOverId(null); }} onPointerMove={trackPointer} onPointerDrop={() => finishDrop(overId)} />)}
         </section>

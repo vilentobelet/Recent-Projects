@@ -3,6 +3,7 @@
 ## 2026-12-01 — Equal-height cards
 
 - Cards view: cards in the same row now share one height, and the link row (with "Read case study" under it) sits at the bottom, so short cards no longer leave a gap beside taller ones. Applied to the board and the `project-ui` ProjectCard.
+- Board cards share four subgrid rows (header, idea, link, case study) with their row neighbour, so link rows line up even when only one card has "Read case study".
 
 ## 2026-12-01 — HisLovers design system: Live in Figma
 
