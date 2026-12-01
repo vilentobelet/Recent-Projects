@@ -1,5 +1,11 @@
 # Product Badge Board — Changelog
 
+## 2026-12-01 — RMT case study restructure
+
+- Added chapter 05 "Before & after": a Before/After toggle comparing the legacy Project Planner with the final road workspace, plus four observation → response cards that each switch the frame to the final screen they describe.
+- Replaced the 15-tab gallery with chapter 06 "Key flows": six flows ordered along the decision path (Assess, Inspect, Select, Configure, Track, Ask), with the remaining nine platform-foundation flows in a collapsed "More screens" panel.
+- Removed the "Platform scope" chapter that restated company capabilities; moved the desktop-only note into Context and the local-only privacy note after Reflection.
+
 ## 2026-12-01 — Pages preview uses the public case-study path
 
 - The GitHub Pages bundle no longer treats `127.0.0.1:4173` as a local case-study host. RoadManTech and bloBrew open the "Case study in progress" popup there, the same as on the live Pages site. `localhost:5173` still opens the local case studies.
