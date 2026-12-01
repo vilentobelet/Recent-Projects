@@ -1,5 +1,9 @@
 # Product Badge Board — Changelog
 
+## 2026-12-01 — HisLovers design system: Live in Figma
+
+- Added a fourth "Live in Figma" tab to the Process design-system gallery: a poster of the Button documentation page that loads the real Figma file on click (desktop) or opens it in a new tab (phones). The Figma share password is copied on click and shown inline if copying is blocked; it ships only inside the encrypted case study.
+
 ## 2026-12-01 — HisLovers Solution pills alignment
 
 - The 5.1–5.7 jump pills in the Solution chapter now align the number and label on one text baseline.
