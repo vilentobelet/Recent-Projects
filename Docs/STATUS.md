@@ -10,6 +10,7 @@ Last updated: 2026-12-01
 - Off Vinext hosts, the board calls `https://product-badge-board.vilento-belet.chatgpt.site` for API reads/writes.
 - Notion copy of the same HTML: `outputs/notion-product-badge.html`.
 - HisLovers is password-protected on Pages: the encrypted bundle in `site/locked-case-studies/hislovers/` (from `npm --prefix standalone run encrypt-case-studies`, password in the gitignored `site/.case-study-password` or `CASE_STUDY_PASSWORD`) is copied to `outputs/pages/locked/`. Re-run the encrypt script after any HisLovers change, then commit `site/locked-case-studies/`. The public view hides prototype buttons and Other projects.
+- The Pages bundle sets `VITE_PUBLIC_PAGES`, so the local preview at http://127.0.0.1:4173/ follows the public path: HisLovers stays behind the password, and RoadManTech / bloBrew open the "Case study in progress" popup. `localhost:5173` still opens the local case studies.
 - The workflow enables Pages with `build_type: workflow` before deploy. If the token cannot create Pages, set Settings → Pages → Source → GitHub Actions and re-run.
 
 ## Production

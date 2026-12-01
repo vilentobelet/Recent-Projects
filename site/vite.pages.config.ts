@@ -11,6 +11,10 @@ export default defineConfig({
   root: spaRoot,
   base: "./",
   plugins: [react()],
+  define: {
+    // This bundle is the public Pages board, including when previewed at 127.0.0.1:4173.
+    "import.meta.env.VITE_PUBLIC_PAGES": JSON.stringify("true"),
+  },
   resolve: {
     alias: [
       // Case-study sources are local-only. HisLovers ships as an encrypted, password-gated bundle;

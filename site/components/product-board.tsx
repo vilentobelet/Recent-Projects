@@ -74,6 +74,7 @@ const CASE_STUDIES: Record<string, CaseStudy> = {
 // Case studies are local-only until redacted and approved for publication.
 // They open only on a local development host, never on Pages or the live Site.
 function isLocalPreviewHost() {
+  if (import.meta.env.VITE_PUBLIC_PAGES === "true") return false;
   if (typeof window === "undefined") return false;
   const host = window.location.hostname;
   return host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host === "::1" || host.endsWith(".localhost");

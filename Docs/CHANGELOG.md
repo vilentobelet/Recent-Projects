@@ -1,5 +1,9 @@
 # Product Badge Board — Changelog
 
+## 2026-12-01 — Pages preview uses the public case-study path
+
+- The GitHub Pages bundle no longer treats `127.0.0.1:4173` as a local case-study host. RoadManTech and bloBrew open the "Case study in progress" popup there, the same as on the live Pages site. `localhost:5173` still opens the local case studies.
+
 ## 2026-12-01 — Case study in progress popup; back-to-top timing
 
 - On the live board (GitHub Pages and the Site), "Read case study" on RoadManTech - RMT and bloBrew opens a "Case study in progress" popup with Open Project and Close, instead of hiding the entry point. Localhost still opens the local case studies.
