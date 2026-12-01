@@ -1,5 +1,9 @@
 # Product Badge Board — Changelog
 
+## 2026-12-01 — Equal-height cards
+
+- Cards view: cards in the same row now share one height, and the link row (with "Read case study" under it) sits at the bottom, so short cards no longer leave a gap beside taller ones. Applied to the board and the `project-ui` ProjectCard.
+
 ## 2026-12-01 — HisLovers design system: Live in Figma
 
 - Added a fourth "Live in Figma" tab to the Process design-system gallery: a poster of the Button documentation page that loads the real Figma file on click (desktop) or opens it in a new tab (phones). The Figma share password is copied on click and shown inline if copying is blocked; it ships only inside the encrypted case study.

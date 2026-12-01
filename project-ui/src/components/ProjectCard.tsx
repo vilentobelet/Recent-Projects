@@ -29,10 +29,10 @@ export function ProjectCard({
     <article
       data-product-id={project.id}
       style={cardThemeStyle(project.color)}
-      className={`group relative w-full overflow-hidden border border-white/[0.09] bg-[#202020] shadow-[0_18px_55px_rgba(0,0,0,.22)] transition duration-200 hover:-translate-y-0.5 hover:border-orange-500/25 ${viewMode === "cards" ? "rounded-[1.4rem]" : "rounded-2xl"}`}
+      className={`group relative w-full overflow-hidden border border-white/[0.09] bg-[#202020] shadow-[0_18px_55px_rgba(0,0,0,.22)] transition duration-200 hover:-translate-y-0.5 hover:border-orange-500/25 ${viewMode === "cards" ? "flex flex-col rounded-[1.4rem]" : "rounded-2xl"}`}
     >
       <div className="absolute inset-y-0 left-0 w-1 bg-[var(--card-accent)] opacity-90" />
-      <div className={viewMode === "cards" ? "p-4 sm:p-[1.125rem]" : "p-3 sm:p-3.5"}>
+      <div className={viewMode === "cards" ? "flex flex-1 flex-col p-4 sm:p-[1.125rem]" : "p-3 sm:p-3.5"}>
         {viewMode === "compact" ? (
           <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-[minmax(0,1fr)_minmax(17rem,22rem)] md:items-center">
             <div className="flex min-w-0 items-start gap-3">
@@ -78,7 +78,8 @@ export function ProjectCard({
               <p className="text-sm leading-5 text-zinc-300 [overflow-wrap:anywhere] md:[overflow-wrap:normal]">{project.idea}</p>
               <ProjectTags tags={tags} />
             </div>
-            <div className="grid gap-2.5">
+            {/* mt-auto: cards in a row share one height, so the link rows sit at the bottom (same as the board). */}
+            <div className="mt-auto grid gap-2.5">
               {hasPassword && (
                 <ProjectPasswordRow
                   password={project.password}
