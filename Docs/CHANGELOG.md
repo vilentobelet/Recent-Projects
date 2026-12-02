@@ -1,5 +1,9 @@
 # Product Badge Board — Changelog
 
+## 2026-12-02 — HisLovers logo hearts animate
+
+- The three hearts in the HisLovers case-study logo now beat in a gentle, staggered, infinite loop; the wordmark stays still. The animation lives in the logo SVG and is disabled for visitors who prefer reduced motion.
+
 ## 2026-12-01 — Equal-height cards
 
 - Cards view: cards in the same row now share one height, and the link row (with "Read case study" under it) sits at the bottom, so short cards no longer leave a gap beside taller ones. Applied to the board and the `project-ui` ProjectCard.
