@@ -2,7 +2,7 @@
 
 ## 2026-12-02 — HisLovers logo hearts animate
 
-- The three hearts in the HisLovers case-study logo now beat in a gentle, staggered, infinite loop; the wordmark stays still. The animation lives in the logo SVG and is disabled for visitors who prefer reduced motion.
+- The three hearts in the HisLovers case-study logo now beat in a gentle, staggered, infinite loop; the wordmark stays still. The animation lives in the logo SVG and is disabled for visitors who prefer reduced motion. The SVG has an 8-unit safe margin (offset in the layout) so the hearts are never clipped at their peak.
 
 ## 2026-12-01 — Equal-height cards
 
