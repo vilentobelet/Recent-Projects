@@ -4,6 +4,10 @@
 
 - The password-protected HisLovers case study now ends with More recent work: RoadManTech and bloBrew, with the same covers, tags, and logos as the local page. Prototype buttons stay hidden. The encrypted bundle is rebuilt.
 
+## 2026-12-03 — RMT password gate matches HisLovers
+
+- The RoadManTech password screen uses the same lock, blurred page skeleton, and orange Unlock button as HisLovers.
+
 ## 2026-12-03 — RMT case study opens from GitHub Pages
 
 - RoadManTech on the public board opens its case study behind the same password gate as HisLovers, instead of the "Case study in progress" notice. The page is the encrypted bundle in `site/locked-case-studies/rmt/`. bloBrew stays in progress. Localhost still opens the case study directly.

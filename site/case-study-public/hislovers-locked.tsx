@@ -19,8 +19,8 @@ export type OtherProject = { name: string; industry: string; idea: string; link:
 
 /** Case studies the public board may open behind a password. */
 export const PUBLIC_LOCKED_CASES: readonly string[] = ["HisLovers", "RoadManTech - RMT"];
-/** Other projects are not shown in the public version. */
-export const OTHER_PROJECT_NAMES: string[] = [];
+/** Board products shown under More recent work. Descriptions come from the live board. */
+export const OTHER_PROJECT_NAMES: string[] = ["RoadManTech - RMT", "bloBrew"];
 
 const LOCKED_DIR = "locked/hislovers/";
 const SESSION_KEY = "hl-case-key";
@@ -31,7 +31,7 @@ const BLUR = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0
 
 type Meta = { v: number; salt: string; iterations: number };
 type Payload = { v: number; js: string; css: string; assets: Record<string, { id: string; type: string }> };
-type Bundle = { PublicHisLovers: React.ComponentType };
+type Bundle = { PublicHisLovers: React.ComponentType<{ otherProjects?: readonly OtherProject[] }> };
 type Unlocked = { bundle: Bundle; getAsset: (name: string) => Promise<string> };
 
 const fromB64 = (value: string) => Uint8Array.from(atob(value), (char) => char.charCodeAt(0));
@@ -132,7 +132,7 @@ function useAssetResolver(root: React.RefObject<HTMLDivElement | null>, unlocked
   }, [root, unlocked]);
 }
 
-export function HisLoversCaseStudy(_props: { isAdmin?: boolean; token?: string; otherProjects?: readonly OtherProject[] }) {
+export function HisLoversCaseStudy(props: { isAdmin?: boolean; token?: string; otherProjects?: readonly OtherProject[] }) {
   const [unlocked, setUnlocked] = React.useState<Unlocked | null>(null);
   const [password, setPassword] = React.useState("");
   const [show, setShow] = React.useState(false);
@@ -188,7 +188,7 @@ export function HisLoversCaseStudy(_props: { isAdmin?: boolean; token?: string; 
 
   if (unlocked) {
     const Study = unlocked.bundle.PublicHisLovers;
-    return <div ref={root}><Study /></div>;
+    return <div ref={root}><Study otherProjects={props.otherProjects} /></div>;
   }
 
   return (
