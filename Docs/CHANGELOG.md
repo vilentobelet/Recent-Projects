@@ -375,6 +375,11 @@
 - Added the HisLovers-style floating section pill (current chapter, n/7, reading progress, chapter menu) and smooth scrolling from the pill and the Contents links; chapters receive focus and the URL hash follows the chapter.
 - Extracted the shared tour timing, laptop frame, smooth scroll and section pill into `site/components/case-study/case-study-shell.tsx`.
 
+## 2026-12-03 — HisLovers onboarding screens stack on phones
+
+- Category filters are slightly larger and span the full board width on desktop; switching a filter shows skeletons over the incoming cards; desktop Cards view keeps one card height across filters (descriptions clamp to five lines, full text on hover).
+- Onboarding activation Before and After no longer squeeze the desktop screenshot and the phone into one 256px row below 640px. Desktop is a full-width 4:3 frame; the phone sits underneath at a normal width. From 640px they stay side by side.
+
 ## 2026-12-01 — Equal-height cards
 
 - Cards view: cards in the same row now share one height, and the link row (with "Read case study" under it) sits at the bottom, so short cards no longer leave a gap beside taller ones. Applied to the board and the `project-ui` ProjectCard.
