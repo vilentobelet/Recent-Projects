@@ -1,5 +1,12 @@
 # Product Badge Board — Changelog
 
+## 2026-12-03 — HisLovers: new bloBrew cover
+
+- The bloBrew card under "Other projects" uses the new laptop + phone mockup on white; the live tag and animated logo stay above it. The encrypted bundle is rebuilt.
+
+## 2026-12-03 — RMT: new bloBrew cover on its card
+- The bloBrew card in "More recent work" uses the new laptop + phone mockup, framed like the HisLovers card; the animated wordmark and tag sit on its white top area.
+
 ## 2026-12-03 — RMT: matching tags on the "More recent work" cards
 - Category filters are slightly larger and span the full board width on desktop; switching a filter shows skeletons over the incoming cards; desktop Cards view keeps one card height across filters (descriptions clamp to five lines, full text on hover).
 - The bloBrew card now has the same tag shape and type as the HisLovers card ("Web3 - Web app"), drawn over the tag baked into its cover.
