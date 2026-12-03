@@ -1,8 +1,214 @@
 # Product Badge Board — Changelog
 
+## 2026-12-03 — Sharper "Other projects" covers in the HisLovers case study
+
+- The RMT and bloBrew covers (`other-rmt.webp`, `other-blobrew.webp`, 2160×1564) now use the crisp MacBook/tablet and iPhone mockups at the same framing as before. The black badge is redrawn as text and the logos are sharpened from the old covers. The blurry 1080×782 JPEGs are kept in `site/.case-study-originals/`. The encrypted bundle is rebuilt.
+
+## 2026-12-02 — bloBrew restructured into the seven-chapter format
+
+- Carousel gains a Profile page (now ten): the Update profile sheet from the V3.0 Mobile adaptive frames, composed into a 430×932 phone viewport (status bar and Safari bar from the Product screen). The Figma frame had two typos, "Update profle" and "Firt name", which were repainted as "Update profile" and "First name". The three cart chips are shortened to Payment, Purchase and Congrats so all ten chips and the play button stay on one row. The mobile My profile frame in Figma shows collection cards under the Profile Info heading, so it was not used.
+- Carousel phone shadow made smaller: `PhoneFrame` now takes an optional `shadow` class (default unchanged for the tour and the cart), and the carousel phones use `0 4px 10px -2px` at 30% instead of `0 10px 30px` at 45%, so the soft halo around the centre phone is much tighter.
+- Carousel shadow fixed: `will-change: transform` on the phones promoted each one to its own layer and clipped the soft phone shadow to a rectangle, which showed as a pale box behind the centre phone. The hint is removed; the transform and opacity transitions are unchanged.
+- Carousel: phones out of focus are now darkened with a black shade (42% on the nearest neighbours, 62% on the outer ones, 80% while waiting off to the side) instead of being made transparent, so they stay solid and nothing shows through them.
+- Carousel jump fixed: phones beyond the visible ones were unmounted and mounted again, so they popped in and out, most visibly when paging past the last card. All nine phones now stay mounted; the ones outside the view wait to the side at opacity 0 and the ones hidden at small widths fade instead of vanishing, so every move, including the wrap from the last to the first page, is one slide.
+- Carousel images: neighbours now load 260×564 JPEG thumbnails (`*-thumb.jpg`, 11–19 KB each, 154 KB for all nine versus 561 KB full-size), and only the centre phone layers the full 430×932 screen over its thumbnail, fading in once loaded. `decoding="async"` added; no blur is used because it is costly to animate.
+- Responsive direction made more compact: phones 11rem wide (stage 25.5rem, was 31rem), one-line description, tighter padding, and the page chips shortened to their names so all nine plus the play button fit in one row on desktop. The card is about 646px tall instead of about 760px.
+- Responsive direction carousel: the page chips now wrap into rows (no horizontal scroll), the carousel pages itself every 3.6 s while it is on screen (paused on hover, off under reduced motion, and stopped for good by any manual choice until the play button is pressed), and the Menu caption fits on one line.
+- Wallet addresses: the `0x510…C164` string on the cart steps (desktop 1, 2, 3, 4 and mobile 1, 2, 3, 4, views and full-length versions) was replaced with one generated random demo value, `0xB9C…AFB7`, and the Metamask fragment on the My account image with a random one. The words were located by template matching and restamped at the same size.
+- Responsive direction first became a strip accordion, which looked cut up; it is now a carousel (`MobileAccordion`) that keeps every phone whole: the active phone in the middle, neighbours smaller and dimmed beside it (two each side on wide screens, one on tablets, none on phones), wrap-around, arrows, keyboard and page chips. It shows nine mobile pages (Homepage, Menu, Search, Marketplace, Product, Collection, Cart payment, Cart purchase, Cart congrats), each an exact 430×932 viewport in the HisLovers phone frame. The hovered, focused or tapped strip opens to a full phone and the others stay slim (flex-grow 3 vs 1); arrow keys work, and on phones it becomes a swipeable row. The phone sits in a fixed-width wrapper so its percentage bezel does not follow the strip width.
+- TxProgress alignment: the success banner now sits on the measured geometry of the original warning banner (icon at 489,688; text at x 523; subtitle at y 717 on the 1440px capture), the strip width matches the banner (860px), the current stage number is dark on the lime fill, and the overlays use Chakra Petch (Google Fonts, local preview only) like the screenshots.
+- Cart process, step 5 (In progress, desktop): the static progress strip is replaced by a live `TxProgress` overlay that loops through the prototype's five stages (ETH transaction initiated, confirmed, funds transferred to previous owner, transferring NFT, NFT ownership confirmed) in about 14 seconds, with a lime fill, a spinner on the current stage and checks on finished ones. It is sized from the 1440px capture (em and cqw units), is hidden under reduced motion (the static strip stays) and is desktop only; the mobile step 5 is still a still image.
+- TxProgress v2: each stage has its own duration (1.8 to 2.8 s), the bar fills with moving stripes and a glowing head, finished stages pop a lime check, and when the last stage completes the yellow warning banner crossfades into a green success banner ("The transaction is complete") before the loop restarts after about 3.6 s.
+- Fixed a wrong redaction colour on the desktop In progress image (a yellow block where the leftover email line had been painted out).
+- Cart process (desktop) now shows the MetaMask Chrome extension window over the top-right of the cart: Give permission on step 1 (Payment method), the permission and fee confirmation on step 3 (Select wallet) and the ETH transaction on step 4 (Purchase), exported from the Provide access frames on the Cart - Desktop page. The Figma windows read blockbar.com / BlockBar, so the exported images were repainted locally (Avenir Next stands in for MetaMask's font) to read blobrew.com, bloBrew and blobrew.eth, with the bloBrew mark in the site avatar; the Figma frames themselves still say BlockBar. The account and address strings in the windows (header account, the granted-to address and the calldata) were replaced with freshly generated random demo values, so no real wallet shows. The clip radius matches the window's own corners (about 8px native). Mobile steps do not show the extension. The windows are drawn at 80% of their native width (about 52% of the cart image width), anchored top-right.
+- QA fixes: muted text raised from zinc-500/600 (about 3.6:1) to zinc-400 (about 7:1) in the bloBrew case study and in the shared board's case-study period line and footer; the black/50 and black/60 text on the light Responsive direction card raised to black/70 and black/75. Tour pause button, Desktop/Mobile toggle and tour tabs are now at least 44px tall.
+- Product tour phone now shows below lg (centered under the desktop screen) instead of disappearing, and on lg it overlaps the desktop screen by about 68px instead of covering its right panel.
+- Ten superseded dialog exports were deleted from `blobrew-flow/`.
+- Product tour phone fixed: the original layout is kept (phone overlapping the bottom-right of the desktop screen, hidden below lg), but the phone now shows the matching mobile screen for each step (Homepage, Marketplace, Product, Collection) from the V3.0 Mobile adaptive frames, cropped to exact 430×932 viewports with the Safari bar flush at the bottom. It sits fully inside the stage.
+- Dialog screens in Purchase flow (Make an offer, Age, Country, Shipping, Done) fixed: cropped tight to the dialog (no white margins, glow or empty dark area), shown on a dark stage at a readable width. In the Make an offer export, the Figma layout squeezed the global-offer description into a one-word-wide column, so that column was removed and the toggle kept; fix it in Figma if the description should appear.
+- Product page screenshot re-exported at native 1440px (was a 775px downscale of a 7,615px frame) from the Release page and cropped to the part above "What is the Project?" (hero, Release Stats, story, tasting notes, price chart, NFT Activity), which also leaves out the partner logos and the bitStill footer.
+- Design System block (4.2) now a full-width three-tab gallery: Table of content (system map), Product cards (nine card components, 39 variants with properties, states and usage) and Breadcrumb. The three summary cards sit below it.
+- bloBrew now uses the same seven chapters as HisLovers and RMT: 01 Context, 02 Problem, 03 Research, 04 Process, 05 Solution, 06 Impact, 07 Reflection (Contents and the section pill show seven). Brand identity and the Design System moved under Process (4.1, 4.2); Product model, Product experience and Purchase flow are Solution 5.1–5.3; the promo landing page sits in Impact.
+- Problem rewritten from the cart terms and flows: the token is not the bottle, one purchase with three futures, checkout is not instant; each card links to its answer, followed by four design goals. The tall homepage screenshot was removed.
+- Research states plainly that the file holds no interviews or analytics: moodboard, inspiration board and three patterns taken from the references.
+- Product model expanded: a buy → resell / hold / redeem diagram and three cards (the owner, where it lives, rules on screen, what changes), the rule that the NFT is the right to apply for redemption, and the 7–14 day promise.
+- Impact records deliverables, the project period (Apr 2022 - Jan 2023 · 9 mos) and the promo landing tests; no metrics are claimed.
+- iPhone mockups fixed: screens are exact 430×932 viewports with the Safari bar flush at the bottom (no sliver of content below it); cart mobile is static with an Open full screen link to the long version.
+- Brand identity viewport reduced (about 370px high on desktop).
+- The board header now shows Apr 2022 - Jan 2023 · 9 mos (the same format as RMT and HisLovers) instead of Case study in progress.
+
+## 2026-12-02 — bloBrew gains Process and Purchase flow chapters
+
+- Purchase flow now leads with the Cart process from the Figma Cart Desktop and Cart Mobile adaptive pages: six steps (payment method, Ethereum wallet, select wallet, purchase, in progress, congrats) with a Desktop/Mobile toggle; mobile screens scroll inside a phone frame. A leftover `contact@bitstill.com` line was painted out and the bitStill footer cropped away.
+- Added a Promo landing page block (V1 and V2 from the BitStillery Landing Page Figma page), described as used to test social-media ad launches; no results are claimed, and partner logos and draft legal copy are cropped out.
+- All three bloBrew iPhone mockups (tour, responsive direction, cart mobile) now use the HisLovers frame: 1560×3376 ratio, black bezel, proportional corners and the HisLovers notch drawn over screens captured without one.
+- Product experience gallery gains a fifth tab, My account (Figma Profile - Wallet Connected, cropped above the community and bitStill footer blocks). The hero tour stays at four screens. On phones an odd last tab now spans the full row.
+- Tab accessibility: all six bloBrew tablists (tour, Process, Product experience, Purchase flow, Cart process, Brand identity) support Left/Right/Up/Down/Home/End with wrapping and a single tab stop; the Open full size/screen/page links are 44px tall.
+- Hero: removed the green Open project button, logo 35% smaller, with an entrance fade and a slow lime shine (off under reduced motion).
+- Process now opens on a Moodboard tab: six of the 28 Figma reference screens (no people or press photos), with the three patterns they show.
+- Added chapter 03 Process (28-reference moodboard, 23-page site map, 7 wireframe drafts, 7 design versions; tabbed Inspiration / Site map / Wireframes) and chapter 06 Purchase flow (resell, hold, redeem mapped to real screens: product, make an offer, collection, age, country, shipping, confirmation). The page is now nine chapters.
+- Replaced the text wordmark in the hero with the real bloBrew logo (light variant exported from Figma).
+- Exports were cropped to exclude leftover bitStill template footers, contact address and wallet string; the cart screens still carry bitStill branding and were not used.
+
+## 2026-12-02 — bloBrew layout aligned with HisLovers
+
+- Rebuilt the full bloBrew page around the HisLovers case-study composition: compact opener, four-screen Product Tour, seven-chapter Contents, floating section switcher, common intro/divider rhythm and reflection ending.
+- Moved the large Homepage evidence out of the opener and into the tour/problem chapters, keeping the first viewport concise for recruiter scanning.
+- Preserved bloBrew's lime identity, Figma product evidence, Brand Identity gallery and dedicated Design System chapter.
+
+## 2026-12-02 — bloBrew rebuilt from verified product and Figma evidence
+
+- Reframed the local bloBrew case study around the NFT-bottle product model, Product Designer role, remote team and the three post-purchase paths: resell, hold or redeem with 7–14 day delivery.
+- Reworked the hero to match the compact HisLovers/RMT case-study language while preserving bloBrew's monochrome and electric-lime identity.
+- Replaced product and Design System placeholders with local exports from the supplied Figma product and dedicated Design System files: desktop Homepage, Marketplace, Product, Collection, mobile Homepage and documented component states.
+- Kept the ten-page Brand Identity gallery and avoided unverified outcome claims.
+
+## 2026-12-02 — RMT: aligned Research photos; the legacy screenshot is always the original
+- The two Research visuals use the same 16:9 box, so they are the same size and their captions line up. The legacy screenshot is the original full screenshot (browser window and all) and the drawn browser frame was removed.
+- Everywhere the legacy Project Planner appears (Problem, Research, Before/After crops), it is the owner's original screenshot (`legacy-project-planner.jpg`, shown as the 1600 px copy). The Problem markers were re-placed on it. The cropped, name-masked copy made earlier was deleted.
+
+## 2026-12-02 — RMT Research re-laid out
+- The six research bullets now run across three columns, and the two visuals sit side by side underneath at about the same height (the old product in a browser tab, and the competitor call), each with its own caption. The chapter is about 30% shorter at 1280 px; on tablets the bullets use two columns and the visuals stack.
+
+## 2026-12-02 — RMT Research: competitor analysis shot
+- Research gains a "Competitor analysis" bullet and a full-width team-call screenshot of the competing map editor (`competitor-analysis.jpg`). The owner's version was cleaned further before use: the fourth participant's photo was replaced by a blank avatar, the macOS menu bar and the browser tab strip (internal tool titles) were removed, the browser profile avatar and a private business label on the map were hidden, and the bottom attribution bar with editor handles was cropped. No names, faces or internal tools remain.
+
+## 2026-12-02 — RMT: production proof, merged Road Creator change, new Reflection
+- Impact now opens with an "In production" panel: the redesigned product is live, with the roadman.tech customer cards (Cape Coral, Kitsap County, Impact of Reclamite) as evidence (`rmt-customers.jpg`); the hero Results line says it is in production and used by public organizations. Heading: "Live in production, shaped by feedback."
+- The two overlapping feedback rows (Road Creator colors and how road segments open) are merged into one, so the list has five changes; it points to Solution · Road Creator for the walkthrough.
+- Research notes that moodboards and working files belong to the client and are not shown.
+- Reflection is rewritten: two short "what held" lessons and the owner's three "what I would do differently" (a small design system with UI kit, possibly built with Claude's help; examples and proof behind every decision; session recordings to see how organizations use the product). The facts strip and the repeated lessons were removed.
+- Scope heading now counts its areas (eight, after the Dashboard area was added by another change).
+
+## 2026-12-02 — RMT Road Creator: always visible, compact
+- The collapsed "Deep dive · Road Creator" panel and its two galleries are replaced by one always-open featured card (06 in Solution) that follows the five problem → solution rows: Problem, Solution and the four color states on the left; on the right a single 16:10 viewer with an After (17 states) / Before (10 legacy states) switch and a one-line strip of small thumbnails (`public/case-studies/rmt/rc-thumbs/`, 240 px). It is about 620 px tall at 1280 px instead of two stacked panels. The old state-model block and separate gallery components were removed.
+
+## 2026-12-02 — RMT Problem: no empty column
+- The annotated legacy screenshot now spans the full width, with the four problems in a row of four cards under it (two columns on tablets, one on phones), instead of a short image beside a tall list. The chapter is about 1100 px tall at 1280 px.
+
+## 2026-12-02 — RMT QA fixes: problem badges and UI kit facts
+- The numbered problem badges use red-600 (white text now 4.77:1). The UI kit facts labels (Constraint / Decision / Coverage) tighten their letter-spacing on narrow screens so they no longer clip.
+
+## 2026-12-02 — RMT Problem chapter made explicit
+- Chapter 02 now reads "A powerful workspace that hid the next decision." The legacy Project Planner (cropped to the app) carries four numbered red markers, and a red-toned "Four problems" list beside it uses the same numbers. Below, "What the redesign had to do" lists the three goals as plain text. The Before→After challenge cards were dropped from this chapter because Solution now shows each problem with its fix.
+
+## 2026-12-02 — RMT Solution rebuilt as problem → solution
+- Solution now opens with "How each problem was solved": a Before/After summary line, then six static rows (Find the signal, Keep spatial context, Connect the workflow, Account settings, Organization details, Road Creator). Each row states the Problem, the Solution and shows the old screen next to the redesigned one. The click-through Before/After frame and observation cards were removed. Below come the five product flows (with More screens), the collapsed Road Creator deep dive and the Scope chips.
+
+## 2026-12-02 — RMT Process simplified for scanning
+- Process now reads: heading ("Four principles, turned into four decisions") → one compact numbered strip of the four design principles → the four key decisions (one short sentence each, with their screens) → the alternatives panel → the UI kit as a collapsed panel (the gallery opens on demand, its text cut to one paragraph). The chapter is roughly 45% shorter at 1280 px.
+
+## 2026-12-02 — RMT Research: bullets plus the old product in a browser tab
+- Research now has two columns: on the left "Research carried out" as five bullets (legacy audit, moodboards, stakeholders, design testing, limits mapped); on the right the legacy Project Planner inside a browser-tab frame (tab "RMT · Project Planner", address bar, caption). The framed image is `legacy-project-planner-app.jpg` (2400 px wide): the screenshot cropped to the app, with the user name masked. The original uncropped screenshot stays as it was for the Problem chapter.
+
+## 2026-12-02 — RMT: Challenge and Research made visual
+- Problem → The challenge: each of the three cards now opens with a Before → After pair (a region of the legacy planner next to the matching redesigned screen; Connect the workflow ends in two linked screens, Treatment details and Task Overview).
+- Research: the Legacy audit card carries a small legacy Project Planner screenshot on its right, opening the full-size image.
+
+## 2026-12-02 — RMT: alternatives panel made prominent
+- "What was considered, and what was set aside" is now a framed panel with a lead line. Each of the four options is a card with a status chip (Replaced, Dropped, Worked through, Not approved) and three rows: Considered, Instead, Why. All facts are the owner's.
+
+## 2026-12-02 — RMT: Impersonation and Forgot password cut to key states
+- Impersonation now shows 4 of its 10 designed screens (entry, user picker, active session, end confirmation) and Forgot password 4 of 8 (request, email, new password, complete). Both keep `total` so tab labels and the Scope counts still say 10 and 8 (113 overall).
+
+## 2026-12-02 — RMT: role-based navigation as one image
+- The 24 near-identical sidebar slides in More screens are replaced by one composite (`final/navigation-states.jpg`) showing the four states that differ most: Compact, Expanded, Roads open, WOM open. The group keeps `total: 24`, so counts still say 24 screens (113 overall); the thumbnail strip is hidden for single-image groups. The 24 source PNGs stay in `final/` and in the Key decisions detail.
+
+## 2026-12-02 — RMT: Road Creator in Impact; Before & after gets a matching Before for every card
+- Impact now lists six changes; the first is Road Creator (four color states and the dashed direction overlay), with its screen. Hero "Results" and Reflection follow the new count.
+- In Solution, each of the first four observation cards now has its own Before: the legacy Project Planner shown as the full view, the stats column, the map side or the treatment table (a zoomed region of the one legacy screenshot), instead of the same full screenshot every time. Cards now share one pattern: Before and After buttons.
+
+## 2026-12-02 — RMT galleries: one viewport box for every flow
+- The big image box in Key flows and More screens is now a fixed 16:10 frame for every flow (it was sized by each screenshot). Square and tall screens, such as Task Overview, sit inside it with the blurred-copy fill, so the thumbnail strip stays at the same place under the box and every screen can be picked without scrolling away.
+
+## 2026-12-02 — RMT: logo in the live-website card; Task Overview screens fit their boxes
+- The Context "Live website" card now carries the RMT mark and wordmark so the brand is clear.
+- The six Task Overview screens are cropped to remove the black strip under the app (2391×2400 → 2391×2339) and their thumbnails and the mid-size copy were regenerated. The Key flows image box now fills any letterbox with a blurred copy of the same screen, so tall or square screens no longer sit in a bare black frame.
+
+## 2026-12-02 — RMT Solution shortened
+- Solution now runs Key flows → Before & after → Scope. Road Creator's state model and its two galleries sit in one collapsed "Deep dive · Road Creator" panel (the redesigned gallery opens inside it). Scope is a row of area chips with screen counts and a total (113 screens, 15 flows) instead of seven image cards. With every panel closed the chapter is roughly half as tall.
+
+## 2026-12-02 — RMT QA fixes: legacy screenshot, tab keyboard, tap targets
+- The legacy Project Planner screenshots stay as the original full screenshots (an earlier crop was reverted at the owner's request).
+- Tabs in the product tour and the Key flows / More screens galleries follow the tab pattern: one Tab stop, Arrow/Home/End move and select, tabs carry `aria-controls` and the gallery body is a labelled `tabpanel`. Gallery tabs are at least 40px tall.
+
+## 2026-12-02 — RMT hero: My role + Results
+- The hero strip now shows My role and Results (screens and flows counted from the data, the UI kit and the five stakeholder-feedback changes) instead of Starting point / Case-study focus. No metrics are claimed because there was no analytics.
+
+## 2026-12-02 — RMT hero keeps "My role"
+- The hero strip is now Starting point / Case-study focus / My role (one sentence on what the designer did); the separate role/timeline/team strip stays removed.
+
+## 2026-12-02 — RMT hero: role/timeline/team strip removed
+- The hero no longer repeats My role / Timeline / Team; the timeline lives in the header line and the role and team in Context.
+
+## 2026-12-02 — RMT header shows the timeline
+- The line under the RMT case-study title now reads "Jun 2025 - Nov 2025 · 5 mos" (same format as HisLovers) instead of "Case study in progress".
+
+## 2026-12-02 — RMT Context: what I did
+- Context now explains the owner's part in three blocks under the intro: My key tasks (six tasks from research to production check), Cross-functional team (ten colleagues by role plus the designer, eleven people) and How I owned it (Research, Design, Review, Production). All facts come from the owner.
+
+## 2026-12-02 — RMT Solution: Road Creator galleries start collapsed
+- The redesigned Road Creator state gallery now starts collapsed like the legacy one and the platform-foundations panel, so the Solution chapter reads faster.
+
+## 2026-12-02 — RMT restructured into 7 chapters like HisLovers
+- Chapters are now Context, Problem, Research, Process, Solution, Impact, Reflection (was ten). Blocks moved, not rewritten: Problem holds the legacy screenshot, observations and the challenge; Research is new and short (legacy audit, moodboards, stakeholders, limits); Process holds design direction, the UI kit, key decisions and alternatives; Solution holds Before & after, Road Creator states, Scope and Key flows; Impact holds the stakeholder-feedback changes and how the design was tested. Old chapter hashes no longer resolve.
+
+## 2026-12-02 — RMT Validation: stakeholder changes lead
+- Chapter 09 now opens with one amber-framed panel, "What I did after stakeholder feedback": five numbered rows (number, change, screen). Below it a single quiet "How the design was tested" panel holds the facts (no analytics, three stakeholders, organizations on request) and the how-to-read note. The "What I would measure next" list was dropped because Reflection already covers it.
+
+## 2026-12-02 — RMT: thumbnails match their screens; contrast; Task Overview intro slide removed
+- Regenerated three stale Preservation Treatment thumbnails (they still showed the old light theme while the full screens are dark) and six transparent sidebar thumbnails (they were flattened onto white). All 98 thumbnails now match their full images.
+- Removed the "Task Overview introduction" title slide; Task Overview has 6 screens, the Scope count is 113 screens in 15 flows.
+- Raised text contrast in the RMT case study and section pill: secondary zinc-500/600 text is now zinc-400 (about 6:1 on the card background).
+
+## 2026-12-02 — RMT Reflection expanded; galleries reveal their preview
+- Reflection now has a role/timeline/scope facts strip, four lessons drawn from the case (reading order, constraints as inputs, feedback that changed structure, explicit risky moments) and three "where I would take it next" items. The lessons restate facts the owner supplied; the next steps are suggestions to review.
+- Key flows, both Road Creator galleries and the UI kit scroll their preview into view after a selection when it is off screen.
+
+## 2026-12-02 — RMT Before & after: picking a card shows the frame
+- Choosing a Before/After/Show button on an observation card scrolls the comparison frame into view (smooth, instant under reduced motion) when it is not fully on screen.
+
+## 2026-12-02 — RMT UI kit sheet selector
+- The UI kit sheet tabs moved from the bottom of the side column to a row above the sheet (one scrollable line on narrow screens, wrapping on wide ones, 40px tall), so the selector and the preview stay on screen together on small displays.
+
+## 2026-12-02 — RMT scope count includes Road Creator states
+- The Scope chapter now counts the 17 redesigned Road Creator states: Road condition & maps shows 31 screens and the summary card shows 114 screens in 15 flows.
+
+## 2026-12-02 — RMT QA fixes
+- Minimum text size raised to about 11px in the RMT case study and section pill; Before/After/Show toggles are at least 40px tall; the page meta description is specific to the open RMT case study and returns to the board default on close.
+
+## 2026-12-02 — Button font sizes respect Tailwind utilities
+- `button, input, textarea { font: inherit }` moved into `@layer base` in `site/app/globals.css`, so text-size utilities on buttons now apply (they were overridden to 16px). Fixes the RMT UI-kit and Road Creator state buttons.
+
+## 2026-12-02 — RMT: project facts, alternatives and stakeholder changes (local-only)
+- Hero shows My role, Timeline (June–November 2025) and Team; Key decisions adds "Alternatives and limits" (UI kit instead of a design system, no login video, condition colours, AI limited to in-product data); Validation now leads with five changes made after stakeholder feedback, with screens. Facts supplied by the owner; no metrics claimed.
+
+## 2026-12-02 — RMT: Scope, Key decisions, Validation and a rotating logo mark
+
+- Added chapter 06 "Scope" (seven product areas with screen counts, plus a 97-screens summary), chapter 07 "Key decisions" (four decisions shown on the real screens) and chapter 09 "Validation" (no analytics, stakeholder testing with three people, organization testing without the designer's access). The case study now has 10 chapters; the section pill and Contents list all of them.
+- The hero logo mark now turns slowly and endlessly (24 s per turn); the "RMT" wordmark stays still. The animation is disabled under reduced motion.
+
 ## 2026-12-02 — HisLovers logo hearts animate
 
 - The three hearts in the HisLovers case-study logo now beat in a gentle, staggered, infinite loop; the wordmark stays still. The animation lives in the logo SVG and is disabled for visitors who prefer reduced motion. The SVG has an 8-unit safe margin (offset in the layout) so the hearts are never clipped at their peak.
+
+## 2026-12-01 — RMT hero: logo, one-line tags
+
+- Added the RMT logo at the top of the hero card (same position as the HisLovers logo), using a transparent cut-out from the final login screen.
+- Put the hero tags on one line (horizontal scroll on narrow screens) and removed the "RoadManTech · RMT" eyebrow above the headline.
+- Matched the HisLovers hero: the headline and intro became one statement at the HisLovers opener size, the Live website button moved to the logo row, and the Starting point / Case-study focus side cards became a two-column strip under a divider.
+
+## 2026-12-01 — RMT: no repeated screens, lighter page, floating controls
+
+- Unified the RMT decision path to five steps in both the hero tour and Key flows (Inspect now combines segment quickview and pen-tool map selection), and gave the tour, Before & after and Key flows different screens so nothing repeats on first view.
+- Cut the initial image download from ~6.3 MB to ~0.7 MB: the tour mounts only the current and next screens, gallery images lazy-load, thumbnails use 400px JPEGs, and the legacy screenshot uses a 1600px JPEG (full-size JPEG on click) instead of the 3.8 MB PNG.
+- Added bottom-right floating Close case study and Back to top buttons after the first screen of scrolling.
+
+## 2026-12-01 — RMT product tour and section navigation
+
+- Added an auto-advancing product tour under the RMT hero: five final screens (Assess, Inspect, Treat, Track, Ask) crossfading in a laptop frame, with progress bars, pause/play and reduced-motion support, matching the HisLovers tour.
+- Added the HisLovers-style floating section pill (current chapter, n/7, reading progress, chapter menu) and smooth scrolling from the pill and the Contents links; chapters receive focus and the URL hash follows the chapter.
+- Extracted the shared tour timing, laptop frame, smooth scroll and section pill into `site/components/case-study/case-study-shell.tsx`.
 
 ## 2026-12-01 — Equal-height cards
 
@@ -25,6 +231,7 @@
 
 - Added chapter 05 "Before & after": a Before/After toggle comparing the legacy Project Planner with the final road workspace, plus four observation → response cards that each switch the frame to the final screen they describe.
 - Replaced the 15-tab gallery with chapter 06 "Key flows": six flows ordered along the decision path (Assess, Inspect, Select, Configure, Track, Ask), with the remaining nine platform-foundation flows in a collapsed "More screens" panel.
+- Added a "Live website · roadman.tech" button to the RMT hero and relabelled the Context card as "Live website" (both open https://www.roadman.tech/ in a new tab).
 - Removed the "Platform scope" chapter that restated company capabilities; moved the desktop-only note into Context and the local-only privacy note after Reflection.
 
 ## 2026-12-01 — Pages preview uses the public case-study path
