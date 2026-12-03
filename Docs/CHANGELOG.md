@@ -1,5 +1,9 @@
 # Product Badge Board — Changelog
 
+## 2026-12-03 — HisLovers onboarding screens stack on phones
+
+- Onboarding activation Before and After no longer squeeze the desktop screenshot and the phone into one 256px row below 640px. Desktop is a full-width 4:3 frame; the phone sits underneath at a normal width. From 640px they stay side by side.
+
 ## 2026-12-01 — Equal-height cards
 
 - Cards view: cards in the same row now share one height, and the link row (with "Read case study" under it) sits at the bottom, so short cards no longer leave a gap beside taller ones. Applied to the board and the `project-ui` ProjectCard.
