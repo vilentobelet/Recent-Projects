@@ -1,5 +1,9 @@
 # Product Badge Board — Changelog
 
+## 2026-12-03 — RMT case study opens from GitHub Pages
+
+- RoadManTech on the public board opens its case study behind the same password gate as HisLovers, instead of the "Case study in progress" notice. The page is the encrypted bundle in `site/locked-case-studies/rmt/`. bloBrew stays in progress. Localhost still opens the case study directly.
+
 ## 2026-12-03 — HisLovers: new bloBrew cover
 
 - The bloBrew card under "Other projects" uses the new laptop + phone mockup on white; the live tag and animated logo stay above it. The encrypted bundle is rebuilt.

@@ -1,0 +1,234 @@
+"use client";
+
+// Public (GitHub Pages) stand-in for the RoadManTech case study.
+// Ciphertext lives in site/locked-case-studies/rmt/ and is copied to outputs/pages/locked/rmt/.
+// Same password and format as HisLovers; see hislovers-locked.tsx.
+
+import * as React from "react";
+import * as ReactJSX from "react/jsx-runtime";
+import * as ReactDOM from "react-dom";
+import { Eye, EyeOff, LoaderCircle, LockKeyhole } from "lucide-react";
+
+const LOCKED_DIR = "locked/rmt/";
+const SESSION_KEY = "rmt-case-key";
+const ASSET_MARK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7#rmt:";
+const BLUR = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAZACgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDvZ2aAJtXdk81NOR9lZivaoL4/NECDye1SXn/HjIOfu9qLu4xmmsHt8lcc0vnGS5aAp8oHWotGx9iGAw+tRwSK2qOArAjv2p3vqD3NC3t0hUhe9FTDpRTbvuIytXzmHDMOe1Wbl/K093JPC0l70j+tLe/8eMn+7UjINEkEtmHBOCe9Jbxg6hJIGP0p2jf8eK0+2/4+paAuXx0opF6UUxH/2Q==";
+
+type Meta = { v: number; salt: string; iterations: number };
+type Payload = { v: number; js: string; css: string; assets: Record<string, { id: string; type: string }> };
+type Bundle = { PublicRmt: React.ComponentType<{ otherProjects?: readonly { name: string; idea: string }[] }> };
+type Unlocked = { bundle: Bundle; getAsset: (name: string) => Promise<string> };
+
+const fromB64 = (value: string) => Uint8Array.from(atob(value), (char) => char.charCodeAt(0));
+const toB64 = (bytes: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+const lockedUrl = (path: string) => new URL(LOCKED_DIR + path, document.baseURI).href;
+const markPattern = new RegExp(`${ASSET_MARK.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^)"'\\s]+)`, "g");
+
+async function fetchBytes(path: string) {
+  const response = await fetch(lockedUrl(path));
+  if (!response.ok) throw new Error(`Could not load ${path}`);
+  return new Uint8Array(await response.arrayBuffer());
+}
+
+function decrypt(key: CryptoKey, file: Uint8Array) {
+  return crypto.subtle.decrypt({ name: "AES-GCM", iv: file.slice(0, 12) }, key, file.slice(12));
+}
+
+async function deriveKey(password: string, meta: Meta) {
+  const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(password.normalize("NFC")), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: fromB64(meta.salt), iterations: meta.iterations }, material, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
+}
+
+async function unlockWithKey(key: CryptoKey): Promise<Unlocked> {
+  const file = await fetchBytes("case.bin").catch(() => { throw new Error("load"); });
+  const plain = await decrypt(key, file).catch(() => { throw new Error("wrong"); });
+  const payload = JSON.parse(new TextDecoder().decode(plain)) as Payload;
+
+  if (!document.getElementById("rmt-case-css")) {
+    const style = document.createElement("style");
+    style.id = "rmt-case-css";
+    style.textContent = payload.css;
+    document.head.appendChild(style);
+  }
+  const bundle = new Function("React", "ReactJSX", "ReactDOM", `${payload.js}\nreturn __RMT_BUNDLE;`)(React, ReactJSX, ReactDOM) as Bundle;
+
+  const cache = new Map<string, Promise<string>>();
+  const getAsset = (name: string) => {
+    let url = cache.get(name);
+    if (!url) {
+      const entry = payload.assets[name];
+      url = entry
+        ? fetchBytes(`a/${entry.id}.bin`).then(async (file) => URL.createObjectURL(new Blob([await decrypt(key, file)], { type: entry.type })))
+        : Promise.reject(new Error(`Unknown asset ${name}`));
+      cache.set(name, url);
+    }
+    return url;
+  };
+  return { bundle, getAsset };
+}
+
+function useAssetResolver(root: React.RefObject<HTMLDivElement | null>, unlocked: Unlocked | null) {
+  React.useEffect(() => {
+    const container = root.current;
+    if (!container || !unlocked) return;
+    const attributes = ["src", "poster", "href"];
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const resolve = (element: Element) => {
+      for (const attribute of attributes) {
+        const value = element.getAttribute(attribute);
+        if (!value?.startsWith(ASSET_MARK)) continue;
+        void unlocked.getAsset(value.slice(ASSET_MARK.length)).then((url) => {
+          if (element.getAttribute(attribute) !== value) return;
+          element.setAttribute(attribute, url);
+          if (element instanceof HTMLVideoElement && attribute === "src" && !reduceMotion) {
+            const box = element.getBoundingClientRect();
+            if (box.bottom > 0 && box.top < window.innerHeight) void element.play().catch(() => {});
+          }
+        }).catch(() => {});
+      }
+    };
+
+    const rewriteStyle = (style: HTMLStyleElement) => {
+      const text = style.textContent ?? "";
+      if (!text.includes(ASSET_MARK)) return;
+      const names = [...text.matchAll(markPattern)].map((match) => match[1]);
+      void Promise.all(names.map(async (name) => [name, await unlocked.getAsset(name)] as const)).then((pairs) => {
+        let next = style.textContent ?? "";
+        if (!next.includes(ASSET_MARK)) return;
+        for (const [name, url] of pairs) next = next.replaceAll(ASSET_MARK + name, url);
+        style.textContent = next;
+      }).catch(() => {});
+    };
+
+    const near = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        near.unobserve(entry.target);
+        resolve(entry.target);
+      }
+    }, { rootMargin: "1600px 0px" });
+    const selector = attributes.map((attribute) => `[${attribute}^="${ASSET_MARK.slice(0, 22)}"]`).join(",");
+    const watch = (scope: Element) => {
+      if (scope.matches(selector)) near.observe(scope);
+      scope.querySelectorAll(selector).forEach((element) => near.observe(element));
+      if (scope instanceof HTMLStyleElement) rewriteStyle(scope);
+      scope.querySelectorAll("style").forEach((style) => rewriteStyle(style));
+    };
+
+    watch(container);
+    const changes = new MutationObserver((records) => {
+      for (const record of records) {
+        if (record.type === "attributes") resolve(record.target as Element);
+        record.addedNodes.forEach((node) => { if (node instanceof Element) watch(node); });
+      }
+    });
+    changes.observe(container, { subtree: true, childList: true, attributes: true, attributeFilter: attributes });
+    return () => { near.disconnect(); changes.disconnect(); };
+  }, [root, unlocked]);
+}
+
+export function RmtCaseStudy(props: { otherProjects?: readonly { name: string; idea: string }[] } = {}) {
+  const [unlocked, setUnlocked] = React.useState<Unlocked | null>(null);
+  const [password, setPassword] = React.useState("");
+  const [show, setShow] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState("");
+  const [restoring, setRestoring] = React.useState(true);
+  const root = React.useRef<HTMLDivElement>(null);
+  const input = React.useRef<HTMLInputElement>(null);
+  useAssetResolver(root, unlocked);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    let saved: string | null = null;
+    try { saved = sessionStorage.getItem(SESSION_KEY); } catch { /* storage blocked */ }
+    if (!saved) { setRestoring(false); return; }
+    crypto.subtle.importKey("raw", fromB64(saved), "AES-GCM", false, ["decrypt"])
+      .then(unlockWithKey)
+      .then((result) => { if (!cancelled) setUnlocked(result); })
+      .catch(() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } })
+      .finally(() => { if (!cancelled) setRestoring(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  React.useEffect(() => { if (!restoring && !unlocked) input.current?.focus({ preventScroll: true }); }, [restoring, unlocked]);
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!password || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      if (location.protocol === "file:") throw new Error("offline");
+      if (!crypto.subtle) throw new Error("insecure");
+      const metaResponse = await fetch(lockedUrl("meta.json"), { cache: "no-store" }).catch(() => { throw new Error("load"); });
+      if (!metaResponse.ok) throw new Error("load");
+      const key = await deriveKey(password, (await metaResponse.json()) as Meta);
+      const result = await unlockWithKey(key);
+      try { sessionStorage.setItem(SESSION_KEY, toB64(await crypto.subtle.exportKey("raw", key))); } catch { /* storage blocked */ }
+      setUnlocked(result);
+    } catch (failure) {
+      const reason = failure instanceof Error ? failure.message : "";
+      setError(reason === "wrong" ? "That password didn’t work. Check it and try again."
+        : reason === "offline" ? "This case study opens on the online version of the portfolio."
+        : reason === "insecure" ? "This case study needs a secure (https) connection."
+        : "Couldn’t load the case study. Check your connection and try again.");
+      if (reason === "wrong") setPassword("");
+      input.current?.focus();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (unlocked) {
+    const Study = unlocked.bundle.PublicRmt;
+    return <div ref={root}><Study otherProjects={props.otherProjects} /></div>;
+  }
+
+  return (
+    <div className="relative isolate overflow-hidden rounded-[1.6rem] border border-white/[0.08] bg-[#151515]">
+      <img src={BLUR} alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 size-full scale-125 object-cover opacity-50 blur-2xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_35%,rgba(251,191,36,.16),transparent_55%),linear-gradient(180deg,rgba(17,17,17,.35),rgba(17,17,17,.85))] backdrop-blur-xl" />
+      <div className="flex min-h-[min(78svh,44rem)] items-center justify-center px-4 py-12 sm:px-8">
+        <div className="w-full max-w-md rounded-[1.6rem] border border-white/[0.1] bg-[#1b1b1b]/85 p-6 shadow-[0_30px_80px_rgba(0,0,0,.55)] backdrop-blur-xl sm:p-8">
+          <span className="grid size-12 place-items-center rounded-2xl border border-amber-400/30 bg-amber-400/10 text-amber-300"><LockKeyhole aria-hidden="true" className="size-5" /></span>
+          <h2 className="mt-5 text-2xl font-semibold tracking-[-0.03em] text-zinc-50">This case study is password-protected</h2>
+          <p className="mt-2 text-sm leading-6 text-zinc-400">Enter the password I shared with you to read the RoadManTech case study.</p>
+
+          {restoring ? (
+            <p className="mt-6 inline-flex items-center gap-2 text-sm text-zinc-400"><LoaderCircle aria-hidden="true" className="size-4 animate-spin" />Opening…</p>
+          ) : (
+            <form onSubmit={submit} className="mt-6 grid gap-3">
+              <label htmlFor="rmt-case-password" className="text-sm font-medium text-zinc-300">Password</label>
+              <div className="relative">
+                <input
+                  ref={input}
+                  id="rmt-case-password"
+                  type={show ? "text" : "password"}
+                  value={password}
+                  onChange={(event) => { setPassword(event.target.value); setError(""); }}
+                  autoComplete="current-password"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? "rmt-case-error" : undefined}
+                  className="h-12 w-full rounded-xl border border-white/10 bg-black/30 pl-4 pr-12 text-base text-white outline-none transition placeholder:text-zinc-600 focus:border-amber-400/70 focus:ring-4 focus:ring-amber-400/10 aria-[invalid=true]:border-red-400/60"
+                  placeholder="Enter password"
+                />
+                <button type="button" onClick={() => setShow((value) => !value)} aria-label={show ? "Hide password" : "Show password"} className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-lg text-zinc-400 transition hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60">
+                  {show ? <EyeOff aria-hidden="true" className="size-4" /> : <Eye aria-hidden="true" className="size-4" />}
+                </button>
+              </div>
+              {error ? <p id="rmt-case-error" role="alert" className="text-sm text-red-300">{error}</p> : null}
+              <button type="submit" disabled={!password || busy} className="mt-1 inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 text-sm font-semibold text-zinc-950 transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/50">
+                {busy ? <><LoaderCircle aria-hidden="true" className="size-4 animate-spin" />Unlocking…</> : "Unlock case study"}
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

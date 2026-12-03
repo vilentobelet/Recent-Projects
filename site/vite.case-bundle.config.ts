@@ -4,17 +4,37 @@ import tailwindcss from "@tailwindcss/postcss";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
-// Builds the HisLovers case study as one self-contained IIFE for encryption.
+// Builds one case study as a self-contained IIFE for encryption.
 // React comes from the host page (globals React / ReactJSX / ReactDOM), and every
-// `/case-studies/hislovers/<file>` path becomes a placeholder the host swaps for a decrypted blob URL.
+// case-study asset path becomes a placeholder the host swaps for a decrypted blob URL.
+// CASE_BUNDLE=hislovers (default) or CASE_BUNDLE=rmt.
 const siteRoot = dirname(fileURLToPath(import.meta.url));
-const ASSET_MARK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7#hl:";
+const GIF = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+const bundleId = process.env.CASE_BUNDLE === "rmt" ? "rmt" : "hislovers";
+const presets = {
+  hislovers: {
+    entry: "hislovers-bundle-entry.tsx",
+    name: "__HL_BUNDLE",
+    replacements: [["/case-studies/hislovers/", `${GIF}#hl:`]],
+  },
+  rmt: {
+    entry: "rmt-bundle-entry.tsx",
+    name: "__RMT_BUNDLE",
+    replacements: [
+      ["/case-studies/blobrew-flow/logo-light.png", `${GIF}#rmt:blobrew-flow/logo-light.png`],
+      ["/case-studies/rmt/", `${GIF}#rmt:`],
+    ],
+  },
+} as const;
+const preset = presets[bundleId];
 
 function lockedAssetPaths(): Plugin {
   return {
     name: "locked-asset-paths",
     renderChunk(code) {
-      return { code: code.replaceAll("/case-studies/hislovers/", ASSET_MARK), map: null };
+      let next = code;
+      for (const [from, to] of preset.replacements) next = next.replaceAll(from, to);
+      return { code: next, map: null };
     },
   };
 }
@@ -31,9 +51,9 @@ export default defineConfig({
     cssCodeSplit: false,
     sourcemap: false,
     lib: {
-      entry: resolve(siteRoot, "case-study-public/hislovers-bundle-entry.tsx"),
+      entry: resolve(siteRoot, "case-study-public", preset.entry),
       formats: ["iife"],
-      name: "__HL_BUNDLE",
+      name: preset.name,
       fileName: () => "bundle.js",
       cssFileName: "bundle",
     },

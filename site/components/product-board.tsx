@@ -71,8 +71,8 @@ const CASE_STUDIES: Record<string, CaseStudy> = {
   },
 };
 
-// Case studies are local-only until redacted and approved for publication.
-// They open only on a local development host, never on Pages or the live Site.
+// Unpublished case studies open only on a local development host.
+// HisLovers and RoadManTech also open on Pages, behind the password gate.
 function isLocalPreviewHost() {
   if (import.meta.env.VITE_PUBLIC_PAGES === "true") return false;
   if (typeof window === "undefined") return false;
@@ -439,7 +439,7 @@ function OpenProjectButton({ product }: { product: Product }) {
 }
 
 // Outside a local dev host these case studies are still being written: their entry points open a short notice instead.
-const IN_PROGRESS_CASES = ["RoadManTech - RMT", "bloBrew"];
+const IN_PROGRESS_CASES = ["bloBrew"];
 
 function CaseStudyInProgressDialog({ product, open, onOpenChange }: { product: Product; open: boolean; onOpenChange: (open: boolean) => void }) {
   return (

@@ -1,10 +1,5 @@
-// Public builds (GitHub Pages / downloadable HTML) alias the local-only case-study modules
-// (RMT, bloBrew) to this stub, so their content never ships. HisLovers ships encrypted instead:
-// see ./hislovers-locked.tsx and site/vite.pages.config.ts.
-export function RmtCaseStudy(_props: { onClose?: () => void } = {}) {
-  return null;
-}
-
+// Public builds (GitHub Pages / downloadable HTML) alias bloBrew to this stub, so its
+// content never ships. HisLovers and RoadManTech ship encrypted instead.
 export function BloBrewCaseStudy() {
   return null;
 }
