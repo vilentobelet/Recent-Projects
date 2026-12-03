@@ -189,12 +189,19 @@ export function RmtCaseStudy(props: { otherProjects?: readonly { name: string; i
   return (
     <div className="relative isolate overflow-hidden rounded-[1.6rem] border border-white/[0.08] bg-[#151515]">
       <img src={BLUR} alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 size-full scale-125 object-cover opacity-50 blur-2xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_35%,rgba(251,191,36,.16),transparent_55%),linear-gradient(180deg,rgba(17,17,17,.35),rgba(17,17,17,.85))] backdrop-blur-xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_35%,rgba(249,115,22,.14),transparent_55%),linear-gradient(180deg,rgba(17,17,17,.35),rgba(17,17,17,.85))] backdrop-blur-xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-8 -z-10 grid gap-3 opacity-40 blur-md sm:inset-x-10 sm:top-10">
+        <span className="h-7 w-40 rounded-full bg-white/20" />
+        <span className="h-4 w-full max-w-3xl rounded-full bg-white/15" />
+        <span className="h-4 w-4/5 max-w-2xl rounded-full bg-white/15" />
+        <span className="mt-6 h-48 w-full rounded-3xl bg-white/10 sm:h-72" />
+      </div>
+
       <div className="flex min-h-[min(78svh,44rem)] items-center justify-center px-4 py-12 sm:px-8">
         <div className="w-full max-w-md rounded-[1.6rem] border border-white/[0.1] bg-[#1b1b1b]/85 p-6 shadow-[0_30px_80px_rgba(0,0,0,.55)] backdrop-blur-xl sm:p-8">
-          <span className="grid size-12 place-items-center rounded-2xl border border-amber-400/30 bg-amber-400/10 text-amber-300"><LockKeyhole aria-hidden="true" className="size-5" /></span>
+          <span className="grid size-12 place-items-center rounded-2xl border border-orange-500/30 bg-orange-500/10 text-orange-300"><LockKeyhole aria-hidden="true" className="size-5" /></span>
           <h2 className="mt-5 text-2xl font-semibold tracking-[-0.03em] text-zinc-50">This case study is password-protected</h2>
-          <p className="mt-2 text-sm leading-6 text-zinc-400">Enter the password I shared with you to read the RoadManTech case study.</p>
+          <p className="mt-2 text-sm leading-6 text-zinc-400">Enter the password I shared with you to read the full case study.</p>
 
           {restoring ? (
             <p className="mt-6 inline-flex items-center gap-2 text-sm text-zinc-400"><LoaderCircle aria-hidden="true" className="size-4 animate-spin" />Opening…</p>
@@ -214,15 +221,15 @@ export function RmtCaseStudy(props: { otherProjects?: readonly { name: string; i
                   spellCheck={false}
                   aria-invalid={Boolean(error)}
                   aria-describedby={error ? "rmt-case-error" : undefined}
-                  className="h-12 w-full rounded-xl border border-white/10 bg-black/30 pl-4 pr-12 text-base text-white outline-none transition placeholder:text-zinc-600 focus:border-amber-400/70 focus:ring-4 focus:ring-amber-400/10 aria-[invalid=true]:border-red-400/60"
+                  className="h-12 w-full rounded-xl border border-white/10 bg-black/30 pl-4 pr-12 text-base text-white outline-none transition placeholder:text-zinc-600 focus:border-orange-500/70 focus:ring-4 focus:ring-orange-500/10 aria-[invalid=true]:border-red-400/60"
                   placeholder="Enter password"
                 />
-                <button type="button" onClick={() => setShow((value) => !value)} aria-label={show ? "Hide password" : "Show password"} className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-lg text-zinc-400 transition hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60">
+                <button type="button" onClick={() => setShow((value) => !value)} aria-label={show ? "Hide password" : "Show password"} className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-lg text-zinc-400 transition hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/60">
                   {show ? <EyeOff aria-hidden="true" className="size-4" /> : <Eye aria-hidden="true" className="size-4" />}
                 </button>
               </div>
               {error ? <p id="rmt-case-error" role="alert" className="text-sm text-red-300">{error}</p> : null}
-              <button type="submit" disabled={!password || busy} className="mt-1 inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 text-sm font-semibold text-zinc-950 transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/50">
+              <button type="submit" disabled={!password || busy} className="mt-1 inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 text-sm font-semibold text-zinc-950 transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-300/50">
                 {busy ? <><LoaderCircle aria-hidden="true" className="size-4 animate-spin" />Unlocking…</> : "Unlock case study"}
               </button>
             </form>
