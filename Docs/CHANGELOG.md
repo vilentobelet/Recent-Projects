@@ -1,5 +1,21 @@
 # Product Badge Board — Changelog
 
+## 2026-12-03 — Animated bloBrew logo on the HisLovers cover
+
+- The bloBrew card under "Other projects" shows the logo from the bloBrew case study (black on the white cover) with its fade-in and lime shine; off under reduced motion. The encrypted bundle is rebuilt.
+
+## 2026-12-03 — HisLovers "Other projects" covers work like bloBrew
+
+- The cover tags are live HTML that scales with the cover, and the RMT cover uses the same art as the bloBrew case study with its spinning logo mark (still under reduced motion). The encrypted bundle is rebuilt.
+
+## 2026-12-03 — Escape closes only the HisLovers section menu
+
+- With the section pill menu open, Escape now closes the menu and keeps the reading position. A second Escape closes the case study as before. The encrypted bundle is rebuilt.
+
+## 2026-12-03 — Arrow keys in HisLovers tabs
+
+- Arrow keys now select and focus the previous or next tab in Product Tour, Research, Design System, Onboarding and Growth, matching the private photo steps. Product Tour and Onboarding keep one Tab stop on the selected tab. The encrypted bundle is rebuilt.
+
 ## 2026-12-03 — Sharper "Other projects" covers in the HisLovers case study
 
 - The RMT and bloBrew covers (`other-rmt.webp`, `other-blobrew.webp`, 2160×1564) now use the crisp MacBook/tablet and iPhone mockups at the same framing as before. The black badge is redrawn as text and the logos are sharpened from the old covers. The blurry 1080×782 JPEGs are kept in `site/.case-study-originals/`. The encrypted bundle is rebuilt.
