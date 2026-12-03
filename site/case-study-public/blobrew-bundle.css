@@ -1,0 +1,4 @@
+/* Styles for the encrypted bloBrew bundle. The case-study source is gitignored, so it is listed explicitly. */
+@import "../app/globals.css";
+
+@source "../components/case-study/blobrew-case-study.tsx";

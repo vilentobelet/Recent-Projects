@@ -7,10 +7,10 @@ import { defineConfig, type Plugin } from "vite";
 // Builds one case study as a self-contained IIFE for encryption.
 // React comes from the host page (globals React / ReactJSX / ReactDOM), and every
 // case-study asset path becomes a placeholder the host swaps for a decrypted blob URL.
-// CASE_BUNDLE=hislovers (default) or CASE_BUNDLE=rmt.
+// CASE_BUNDLE=hislovers (default), rmt, or blobrew.
 const siteRoot = dirname(fileURLToPath(import.meta.url));
 const GIF = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
-const bundleId = process.env.CASE_BUNDLE === "rmt" ? "rmt" : "hislovers";
+const bundleId = process.env.CASE_BUNDLE === "rmt" || process.env.CASE_BUNDLE === "blobrew" ? process.env.CASE_BUNDLE : "hislovers";
 const presets = {
   hislovers: {
     entry: "hislovers-bundle-entry.tsx",
@@ -23,6 +23,15 @@ const presets = {
     replacements: [
       ["/case-studies/blobrew-flow/logo-light.png", `${GIF}#rmt:blobrew-flow/logo-light.png`],
       ["/case-studies/rmt/", `${GIF}#rmt:`],
+    ],
+  },
+  blobrew: {
+    entry: "blobrew-bundle-entry.tsx",
+    name: "__BB_BUNDLE",
+    replacements: [
+      ["/case-studies/blobrew-flow/", `${GIF}#bb:blobrew-flow/`],
+      ["/case-studies/blobrew-product/", `${GIF}#bb:blobrew-product/`],
+      ["/case-studies/blobrew-brand/", `${GIF}#bb:blobrew-brand/`],
     ],
   },
 } as const;

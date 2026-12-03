@@ -18,7 +18,7 @@ import { Eye, EyeOff, LoaderCircle, LockKeyhole } from "lucide-react";
 export type OtherProject = { name: string; industry: string; idea: string; link: string; password: string };
 
 /** Case studies the public board may open behind a password. */
-export const PUBLIC_LOCKED_CASES: readonly string[] = ["HisLovers", "RoadManTech - RMT"];
+export const PUBLIC_LOCKED_CASES: readonly string[] = ["HisLovers", "RoadManTech - RMT", "bloBrew"];
 /** Board products shown under More recent work. Descriptions come from the live board. */
 export const OTHER_PROJECT_NAMES: string[] = ["RoadManTech - RMT", "bloBrew"];
 

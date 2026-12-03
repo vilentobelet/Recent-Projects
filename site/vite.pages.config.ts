@@ -17,10 +17,11 @@ export default defineConfig({
   },
   resolve: {
     alias: [
-      // Case-study sources are local-only. HisLovers and RoadManTech ship as encrypted,
-      // password-gated bundles; bloBrew stays out of the public Pages artifact.
+      // Case-study sources are local-only. HisLovers, RoadManTech and bloBrew ship as
+      // encrypted, password-gated bundles.
       { find: /^@\/components\/case-study\/hislovers-case-study$/, replacement: resolve(siteRoot, "case-study-public/hislovers-locked.tsx") },
       { find: /^@\/components\/case-study\/rmt-case-study$/, replacement: resolve(siteRoot, "case-study-public/rmt-locked.tsx") },
+      { find: /^@\/components\/case-study\/blobrew-case-study$/, replacement: resolve(siteRoot, "case-study-public/blobrew-locked.tsx") },
       { find: /^@\/components\/case-study\/.+$/, replacement: resolve(siteRoot, "case-study-public/stub.tsx") },
       { find: "@", replacement: siteRoot },
     ],

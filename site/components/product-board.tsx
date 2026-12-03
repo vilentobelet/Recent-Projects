@@ -438,8 +438,8 @@ function OpenProjectButton({ product }: { product: Product }) {
   );
 }
 
-// Outside a local dev host these case studies are still being written: their entry points open a short notice instead.
-const IN_PROGRESS_CASES = ["bloBrew"];
+// Outside a local dev host, a case study still being written opens a short notice instead of the page.
+const IN_PROGRESS_CASES: string[] = [];
 
 function CaseStudyInProgressDialog({ product, open, onOpenChange }: { product: Product; open: boolean; onOpenChange: (open: boolean) => void }) {
   return (

@@ -1,8 +1,8 @@
-// Builds the HisLovers and RoadManTech case studies and writes ONLY ciphertext to
+// Builds the HisLovers, RoadManTech and bloBrew case studies and writes ONLY ciphertext to
 // site/locked-case-studies/<case>/.
 //
 //   npm --prefix standalone run encrypt-case-studies
-//   CASE_STUDY=rmt npm --prefix standalone run encrypt-case-studies
+//   CASE_STUDY=blobrew npm --prefix standalone run encrypt-case-studies
 //
 // Needs the local-only sources (site/components/case-study/, site/content/, site/public/case-studies/)
 // and the password, from CASE_STUDY_PASSWORD or site/.case-study-password (both never committed).
@@ -28,8 +28,8 @@ const passwordFile = join(siteRoot, ".case-study-password");
 const TYPES = { ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".mp4": "video/mp4", ".gif": "image/gif" };
 
 const only = (process.env.CASE_STUDY ?? "").trim();
-if (only && only !== "hislovers" && only !== "rmt") {
-  console.error("CASE_STUDY must be hislovers, rmt, or unset to encrypt both.");
+if (only && only !== "hislovers" && only !== "rmt" && only !== "blobrew") {
+  console.error("CASE_STUDY must be hislovers, rmt, blobrew, or unset to encrypt all.");
   process.exit(1);
 }
 
@@ -44,6 +44,10 @@ if ((!only || only === "hislovers") && !existsSync(join(siteRoot, "components/ca
 }
 if ((!only || only === "rmt") && !existsSync(join(siteRoot, "components/case-study/rmt-case-study.tsx"))) {
   console.error("The local-only RoadManTech source is missing; nothing to encrypt.");
+  process.exit(1);
+}
+if ((!only || only === "blobrew") && !existsSync(join(siteRoot, "components/case-study/blobrew-case-study.tsx"))) {
+  console.error("The local-only bloBrew source is missing; nothing to encrypt.");
   process.exit(1);
 }
 
@@ -164,4 +168,82 @@ if (!only || only === "rmt") {
   writeFileSync(metaPath, `${JSON.stringify({ v: 1, salt: salt.toString("base64"), iterations: ITERATIONS }, null, 2)}\n`);
   const bytes = readdirSync(join(rmtOut, "a")).reduce((total, name) => total + readFileSync(join(rmtOut, "a", name)).length, 0);
   console.log(`Encrypted RoadManTech: bundle ${(js.length / 1024).toFixed(0)} KB JS + ${(css.length / 1024).toFixed(0)} KB CSS, ${Object.keys(assets).length} assets (${(bytes / 1024 / 1024).toFixed(1)} MB) → ${rmtOut}`);
+}
+
+if (!only || only === "blobrew") {
+  const out = join(siteRoot, "locked-case-studies/blobrew");
+  const roots = ["blobrew-flow", "blobrew-product", "blobrew-brand"].map((name) => join(siteRoot, "public/case-studies", name));
+  const bundleDir = mkdtempSync(join(tmpdir(), "blobrew-bundle-"));
+  await new Promise((resolve, reject) => {
+    const child = spawn("node", [join(siteRoot, "node_modules/vite/bin/vite.js"), "build", "--config", join(siteRoot, "vite.case-bundle.config.ts")], {
+      cwd: siteRoot,
+      stdio: "inherit",
+      env: { ...process.env, CASE_BUNDLE: "blobrew", CASE_BUNDLE_OUT: bundleDir },
+    });
+    child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`bloBrew bundle build exited ${code}`))));
+  });
+  const js = readFileSync(join(bundleDir, "bundle.js"), "utf8");
+  const cssFile = readdirSync(bundleDir).find((name) => name.endsWith(".css"));
+  const css = cssFile ? readFileSync(join(bundleDir, cssFile), "utf8") : "";
+  rmSync(bundleDir, { recursive: true, force: true });
+  if (js.includes("/case-studies/blobrew")) {
+    console.error("bloBrew bundle still contains a public asset path. Refusing to encrypt.");
+    process.exit(1);
+  }
+
+  function walk(dir, prefix) {
+    const found = [];
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name.startsWith(".")) continue;
+      const rel = `${prefix}/${entry.name}`;
+      const abs = join(dir, entry.name);
+      if (entry.isDirectory()) found.push(...walk(abs, rel));
+      else found.push({ rel, abs });
+    }
+    return found;
+  }
+
+  const files = roots.flatMap((dir, index) => walk(dir, ["blobrew-flow", "blobrew-product", "blobrew-brand"][index]));
+  const byRel = new Map(files.map((file) => [file.rel, file.abs]));
+  // Filenames are unique across the three folders. Most are concatenated at runtime
+  // (`prefix + "home.jpg"`), so the bundle contains the bare name, not the full relative path.
+  const wanted = new Set(files.filter((file) => {
+    const base = file.rel.split("/").pop();
+    return TYPES[extname(file.rel).toLowerCase()] && (js.includes(file.rel) || js.includes(base));
+  }).map((file) => file.rel));
+  for (const rel of [...wanted]) {
+    const thumb = rel.replace(/\.(png|jpe?g)$/i, "-thumb.jpg");
+    if (thumb !== rel && byRel.has(thumb)) wanted.add(thumb);
+  }
+  const mentioned = [...js.matchAll(/[A-Za-z0-9_.-]+\.(?:png|jpe?g|webp|svg|gif|mp4)/g)].map((match) => match[0]);
+  const missing = [...new Set(mentioned)].filter((name) => !name.startsWith("-") && ![...wanted].some((rel) => rel === name || rel.endsWith(`/${name}`)));
+  if (missing.length) {
+    console.error(`bloBrew bundle names images that were not encrypted: ${missing.join(", ")}`);
+    process.exit(1);
+  }
+
+  const metaPath = join(out, "meta.json");
+  const previous = existsSync(metaPath) ? JSON.parse(readFileSync(metaPath, "utf8")) : null;
+  const salt = previous?.iterations === ITERATIONS ? Buffer.from(previous.salt, "base64") : randomBytes(16);
+  const key = pbkdf2Sync(password.normalize("NFC"), salt, ITERATIONS, 32, "sha256");
+  const encryptFile = (plain) => {
+    const iv = createHmac("sha256", key).update("iv").update(plain).digest().subarray(0, 12);
+    const cipher = createCipheriv("aes-256-gcm", key, iv);
+    return Buffer.concat([iv, cipher.update(plain), cipher.final(), cipher.getAuthTag()]);
+  };
+
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(join(out, "a"), { recursive: true });
+  const assets = {};
+  for (const rel of wanted) {
+    const type = TYPES[extname(rel).toLowerCase()];
+    if (!type) continue;
+    const id = createHmac("sha256", key).update(`asset:${rel}`).digest("hex").slice(0, 24);
+    writeFileSync(join(out, "a", `${id}.bin`), encryptFile(readFileSync(byRel.get(rel))));
+    assets[rel] = { id, type };
+  }
+  writeFileSync(join(out, "case.bin"), encryptFile(Buffer.from(JSON.stringify({ v: 1, js, css, assets }))));
+  writeFileSync(metaPath, `${JSON.stringify({ v: 1, salt: salt.toString("base64"), iterations: ITERATIONS }, null, 2)}\n`);
+  const bytes = readdirSync(join(out, "a")).reduce((total, name) => total + readFileSync(join(out, "a", name)).length, 0);
+  console.log(`Encrypted bloBrew: bundle ${(js.length / 1024).toFixed(0)} KB JS + ${(css.length / 1024).toFixed(0)} KB CSS, ${Object.keys(assets).length} assets (${(bytes / 1024 / 1024).toFixed(1)} MB) → ${out}`);
 }
