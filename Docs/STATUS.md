@@ -43,6 +43,7 @@ Last updated: 2026-12-03
 
 ## Implemented
 
+- Category filters are slightly larger and span the full board width on desktop; switching a filter shows skeletons over the incoming cards; desktop Cards view keeps one card height across filters (descriptions clamp to five lines, full text on hover).
 - Public product board and Owner mode.
 - Cards view uses two columns on desktop and one column on mobile. Cards fill left to right, then the next row.
 - Compact view and session-persisted view/category/scroll preferences.

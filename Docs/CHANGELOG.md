@@ -2,6 +2,7 @@
 
 ## 2026-12-03 — HisLovers onboarding screens stack on phones
 
+- Category filters are slightly larger and span the full board width on desktop; switching a filter shows skeletons over the incoming cards; desktop Cards view keeps one card height across filters (descriptions clamp to five lines, full text on hover).
 - Onboarding activation Before and After no longer squeeze the desktop screenshot and the phone into one 256px row below 640px. Desktop is a full-width 4:3 frame; the phone sits underneath at a normal width. From 640px they stay side by side.
 
 ## 2026-12-01 — Equal-height cards

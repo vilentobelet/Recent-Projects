@@ -459,7 +459,7 @@ function CaseStudyInProgressDialog({ product, open, onOpenChange }: { product: P
   );
 }
 
-function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId, overId, onDragStart, onDragOver, onDrop, onDragEnd, onPointerMove, onPointerDrop, onOpenCaseStudy }: { product: Product; viewMode: ViewMode; isAdmin: boolean; token: string; onChanged: () => Promise<void>; draggingId: number | null; overId: number | null; onDragStart: (id: number) => void; onDragOver: (id: number) => void; onDrop: (id: number) => void; onDragEnd: () => void; onPointerMove: (x: number, y: number) => void; onPointerDrop: () => void; onOpenCaseStudy: (name: string) => void }) {
+function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId, overId, onDragStart, onDragOver, onDrop, onDragEnd, onPointerMove, onPointerDrop, onOpenCaseStudy, pending }: { pending: boolean; product: Product; viewMode: ViewMode; isAdmin: boolean; token: string; onChanged: () => Promise<void>; draggingId: number | null; overId: number | null; onDragStart: (id: number) => void; onDragOver: (id: number) => void; onDrop: (id: number) => void; onDragEnd: () => void; onPointerMove: (x: number, y: number) => void; onPointerDrop: () => void; onOpenCaseStudy: (name: string) => void }) {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [faviconFailed, setFaviconFailed] = useState(false);
@@ -569,13 +569,15 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
   return (
     <article
       data-product-id={product.id}
+      aria-busy={pending}
       style={cardStyle}
       onDragOver={(event) => { if (!isAdmin) return; event.preventDefault(); onDragOver(product.id); }}
       onDrop={(event) => { if (!isAdmin) return; event.preventDefault(); onDrop(product.id); }}
       className={`group relative w-full overflow-hidden border bg-[#202020] shadow-[0_18px_55px_rgba(0,0,0,.22)] transition duration-200 ${viewMode === "cards" ? `row-span-4 mb-3.5 rounded-[1.4rem] ${editing ? "" : "grid grid-rows-subgrid"}` : "rounded-2xl"} ${draggingId === product.id ? "scale-[0.98] border-orange-500/30 opacity-45" : overId === product.id ? "border-orange-400 ring-2 ring-orange-500/35" : "border-white/[0.09] hover:-translate-y-0.5 hover:border-orange-500/25"}`}
     >
       <div className="absolute inset-y-0 left-0 w-1 bg-[var(--card-accent)] opacity-90" />
-      <div className={`${viewMode === "cards" && !editing ? "row-span-4 grid grid-rows-subgrid gap-y-0 " : ""}${viewMode === "cards" || editing ? "p-4 sm:p-[1.125rem]" : "p-3 sm:p-3.5"}`}>
+      {pending && <div className="absolute inset-0 z-10 [&>article]:h-full [&>article]:border-0"><ProjectCardSkeleton viewMode={viewMode} /></div>}
+      <div className={`${pending ? "invisible " : ""}${viewMode === "cards" && !editing ? "row-span-4 grid grid-rows-subgrid gap-y-0 " : ""}${viewMode === "cards" || editing ? "p-4 sm:p-[1.125rem]" : "p-3 sm:p-3.5"}`}>
         {editing ? (
           <ProductForm initial={{ industry: product.industry, name: product.name, idea: product.idea, link: product.link, password: product.password, color: product.color ?? "orange", logoUrl: product.logoUrl ?? "", featured: Boolean(product.featured) }} saving={saving} token={token} onSave={update} onCancel={() => setEditing(false)} submitLabel="Save changes" />
         ) : (
@@ -605,14 +607,14 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
               </div>
             </div>
           ) : <>
-            <div className="mb-3.5 flex items-start justify-between gap-3">
+            <div className="mb-3.5 flex items-start justify-between gap-3 lg:min-h-[3.125rem]">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl border border-[var(--card-border)] bg-[var(--card-soft)] text-[var(--card-accent)]">{product.logoUrl ? <img src={product.logoUrl} alt="" className="size-full object-cover" /> : <Layers3 className="size-4" />}</span>
                 <div className="min-w-0"><div className="mb-1 flex flex-wrap items-center gap-1.5">{Boolean(product.featured) && <span className="inline-flex items-center gap-1 rounded-md border border-orange-500/30 bg-orange-500/15 px-1.5 py-px text-[0.6rem] font-semibold uppercase tracking-[0.07em] text-orange-300"><Sparkles className="size-2.5" />Featured</span>}</div><h2 className="min-w-0 truncate text-lg font-semibold tracking-[-0.025em] text-zinc-50">{product.name}</h2></div>
               </div>
               {adminTools}
             </div>
-            <div className="mb-2.5"><p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-zinc-500">Product idea</p><p className="text-sm leading-5 text-zinc-300 [overflow-wrap:anywhere] md:[overflow-wrap:normal]">{product.idea}</p>{tagBadges}</div>
+            <div className="mb-2.5 lg:min-h-[9.25rem]"><p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-zinc-500">Product idea</p><p title={product.idea} className="text-sm leading-5 text-zinc-300 [overflow-wrap:anywhere] md:[overflow-wrap:normal] lg:line-clamp-5">{product.idea}</p>{tagBadges}</div>
             {/* Cards share four subgrid rows (header, idea, link, case study) with their row neighbour, so link rows line up. */}
             <div className="flex min-w-0 items-center gap-1.5 self-start rounded-xl border border-white/[0.07] bg-black/20 p-2.5">
                 {favicon}
@@ -630,7 +632,10 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
                 Read case study
                 <ArrowRight className="ml-1 size-4 transition-transform duration-200 group-hover/study:translate-x-1" />
               </button>
-            ) : null}
+            ) : (
+              // Reserves the case-study row so every card keeps the same height across filters.
+              <div aria-hidden="true" className="mt-3.5 hidden h-[2.1875rem] md:block" />
+            )}
           </>
         )}
       </div>
@@ -654,6 +659,9 @@ export default function ProductBoard() {
   const [draggingId, setDraggingId] = useState<number | null>(null);
   const [overId, setOverId] = useState<number | null>(null);
   const scrollRestored = useRef(false);
+  const [switching, setSwitching] = useState(false);
+  const switchTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(switchTimer.current), []);
   const isAdmin = Boolean(token);
   useEffect(() => {
     const applyAdminToken = () => setToken(readAdminToken());
@@ -831,6 +839,14 @@ export default function ProductBoard() {
   const activeStudy = activeCase ? CASE_STUDIES[activeCase] : null;
   const activeProduct = activeStudy ? products.find((product) => product.name === activeCase) : undefined;
 
+  function selectCategory(category: string) {
+    if (category.toLocaleLowerCase() === selectedCategory.toLocaleLowerCase()) return;
+    setActiveCategory(category);
+    setSwitching(true);
+    window.clearTimeout(switchTimer.current);
+    switchTimer.current = window.setTimeout(() => setSwitching(false), 450);
+  }
+
   function openCaseStudy(name: string) {
     writeCaseStudyUrl(name);
     setActiveCase(name);
@@ -870,11 +886,11 @@ export default function ProductBoard() {
           </div>
         </header>
         {!loading && !activeStudy && <div className="mb-5 sm:mb-6">
-          <nav aria-label="Project categories" className="flex gap-1.5 overflow-x-auto pb-1">
+          <nav aria-label="Project categories" className="flex gap-1.5 overflow-x-auto pb-1 lg:justify-between">
             {categories.map((category) => {
               const active = selectedCategory.toLocaleLowerCase() === category.toLocaleLowerCase();
               const featured = category === DEFAULT_CATEGORY;
-              return <button key={category} type="button" aria-label={featured ? "Featured projects" : undefined} title={featured ? "Featured projects" : undefined} aria-pressed={active} onClick={() => setActiveCategory(category)} className={`inline-flex shrink-0 items-center justify-center rounded-full border py-1.5 text-xs font-semibold transition ${featured ? "w-8 px-0" : "px-2.5 sm:px-3"} ${active ? "border-orange-500 bg-orange-500 text-zinc-950" : "border-white/[0.09] bg-white/[0.025] text-zinc-500 hover:border-orange-500/30 hover:bg-orange-500/[0.06] hover:text-zinc-200"}`}>{featured ? <Star className="size-3.5" fill={active ? "currentColor" : "none"} aria-hidden="true" /> : category}</button>;
+              return <button key={category} type="button" aria-label={featured ? "Featured projects" : undefined} title={featured ? "Featured projects" : undefined} aria-pressed={active} onClick={() => selectCategory(category)} className={`inline-flex shrink-0 items-center justify-center rounded-full border py-2 text-[0.8125rem] font-semibold leading-4 transition ${featured ? "w-[2.125rem] px-0" : "px-2.5 sm:px-3"} ${active ? "border-orange-500 bg-orange-500 text-zinc-950" : "border-white/[0.09] bg-white/[0.025] text-zinc-500 hover:border-orange-500/30 hover:bg-orange-500/[0.06] hover:text-zinc-200"}`}>{featured ? <Star className="size-3.5" fill={active ? "currentColor" : "none"} aria-hidden="true" /> : category}</button>;
             })}
           </nav>
         </div>}
@@ -893,9 +909,9 @@ export default function ProductBoard() {
           <>
         <section key="board" aria-label="Products" aria-busy={loading} className={`board-view-in ${viewMode === "cards" ? `grid grid-flow-row grid-cols-1 gap-x-3.5 md:grid-cols-2 ${loading ? "gap-y-3.5" : "gap-y-0"}` : "grid grid-cols-1 items-start gap-2.5"}`}>
           {loading && [0, 1, 2, 3].map((item) => <ProjectCardSkeleton key={item} viewMode={viewMode} />)}
-          {!loading && visibleProducts.map((product) => <ProductCard key={product.id} product={product} viewMode={viewMode} isAdmin={isAdmin} token={token} onChanged={loadProducts} draggingId={draggingId} overId={overId} onOpenCaseStudy={openCaseStudy} onDragStart={(id) => { setDraggingId(id); setOverId(id); }} onDragOver={setOverId} onDrop={finishDrop} onDragEnd={() => { setDraggingId(null); setOverId(null); }} onPointerMove={trackPointer} onPointerDrop={() => finishDrop(overId)} />)}
+          {!loading && visibleProducts.map((product) => <ProductCard key={product.id} pending={switching} product={product} viewMode={viewMode} isAdmin={isAdmin} token={token} onChanged={loadProducts} draggingId={draggingId} overId={overId} onOpenCaseStudy={openCaseStudy} onDragStart={(id) => { setDraggingId(id); setOverId(id); }} onDragOver={setOverId} onDrop={finishDrop} onDragEnd={() => { setDraggingId(null); setOverId(null); }} onPointerMove={trackPointer} onPointerDrop={() => finishDrop(overId)} />)}
         </section>
-        {!loading && !error && products.length > 0 && visibleProducts.length === 0 && <section className="grid min-h-48 place-items-center rounded-[1.6rem] border border-dashed border-white/10 bg-white/[0.02] px-6 text-center"><div><h2 className="text-lg font-semibold">No {selectedCategory} projects yet</h2><button type="button" onClick={() => setActiveCategory("All")} className="mt-2 text-sm font-semibold text-orange-400 hover:text-orange-300">Show all projects</button></div></section>}
+        {!loading && !error && products.length > 0 && visibleProducts.length === 0 && <section className="grid min-h-48 place-items-center rounded-[1.6rem] border border-dashed border-white/10 bg-white/[0.02] px-6 text-center"><div><h2 className="text-lg font-semibold">No {selectedCategory} projects yet</h2><button type="button" onClick={() => selectCategory("All")} className="mt-2 text-sm font-semibold text-orange-400 hover:text-orange-300">Show all projects</button></div></section>}
         {!loading && !error && products.length === 0 && !adding && <section className="grid min-h-72 place-items-center rounded-[1.6rem] border border-dashed border-white/10 bg-white/[0.02] px-6 text-center"><div><span className="mx-auto mb-4 grid size-12 place-items-center rounded-2xl bg-orange-500/10 text-orange-400"><Sparkles className="size-5" /></span><h2 className="text-xl font-semibold">No products yet</h2><p className="mt-2 text-sm text-zinc-500">{isAdmin ? "Add the first product card to this board." : "The product board is being prepared."}</p>{isAdmin && <Button onClick={() => setAdding(true)} className="mt-5 rounded-xl bg-orange-500 text-zinc-950 hover:bg-orange-400"><Plus /> Add product</Button>}</div></section>}
           </>
         )}
