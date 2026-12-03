@@ -1,12 +1,62 @@
 # Product Badge Board — Changelog
 
+## 2026-12-03 — RMT: matching tags on the "More recent work" cards
+- Category filters are slightly larger and span the full board width on desktop; switching a filter shows skeletons over the incoming cards; desktop Cards view keeps one card height across filters (descriptions clamp to five lines, full text on hover).
+- The bloBrew card now has the same tag shape and type as the HisLovers card ("Web3 - Web app"), drawn over the tag baked into its cover.
+
+## 2026-12-03 — RMT: animated bloBrew logo on its card
+- The bloBrew card in "More recent work" draws the wordmark from the bloBrew case study over the static one in the cover, with the same blur-in and lime shine every 5 s (off under reduced motion).
+
 ## 2026-12-03 — Animated bloBrew logo on the HisLovers cover
 
 - The bloBrew card under "Other projects" shows the logo from the bloBrew case study (black on the white cover) with its fade-in and lime shine; off under reduced motion. The encrypted bundle is rebuilt.
 
+## 2026-12-03 — RMT "More recent work" behaves like bloBrew's
+- With a mouse the pointer turns into a "Read case study" pill that follows it; "Read case study" text shows only on touch devices; the HisLovers tag and logo scale and zoom with the cover; descriptions are clamped to two lines.
+
 ## 2026-12-03 — HisLovers "Other projects" covers work like bloBrew
 
 - The cover tags are live HTML that scales with the cover, and the RMT cover uses the same art as the bloBrew case study with its spinning logo mark (still under reduced motion). The encrypted bundle is rebuilt.
+
+## 2026-12-03 — bloBrew: clean RMT cover mark
+
+- The spinning RMT mark on the cover is now a vector, removing the jagged ring edges.
+
+## 2026-12-03 — bloBrew: spinning RMT cover mark
+
+- The RMT mark on the Other projects cover rotates slowly, as in the RMT case study header; reduced motion stops it.
+
+## 2026-12-03 — bloBrew: RMT cover logo
+
+- The RMT cover in Other projects uses the logo artwork from the RMT case study, with a dark ring for the white background.
+
+## 2026-12-03 — bloBrew: cover tags
+
+- Both Other projects covers use the same rounded pill tag.
+
+## 2026-12-03 — bloBrew: Other projects hover and cover tag
+
+- Cards show a pointer-following "Read case study" pill on hover, as in HisLovers; the HisLovers cover tag matches the RMT one.
+
+## 2026-12-03 — bloBrew: More recent work
+
+- The bloBrew case study ends with an Other projects section linking to the RoadManTech (RMT) and HisLovers case studies.
+
+## 2026-12-03 — RMT: "More recent work" at the bottom
+- The RMT case study ends with an Other projects section like HisLovers has, showing HisLovers (owner's cover in `public/case-studies/rmt/other-hislovers.jpg`, with the label and logo overlaid) and bloBrew. Each card opens that case study; descriptions come from the board products. Local preview only.
+
+## 2026-12-03 — bloBrew phone usability fixes
+
+- Buy Now opens in Mobile mode on phones; Desktop mode keeps MetaMask windows and has a full-size link.
+- The mobile-screens carousel supports swipe, the Brand identity cover no longer shows a dead Play button, and tour tabs fit 320px.
+
+## 2026-12-03 — RMT keyboard fixes: Escape and arrow keys
+- With "More screens" or the UI kit panel open, Escape now closes that panel (one per press) and returns focus to its toggle; the case study closes only when no panel is open.
+- The Road Creator thumbnail strip and the gallery thumbnails are one Tab stop each, with Arrow/Home/End to move and select.
+
+## 2026-12-03 — bloBrew: Escape closes only the section menu
+
+- Escape on an open section menu no longer closes the whole bloBrew case study.
 
 ## 2026-12-03 — Escape closes only the HisLovers section menu
 
@@ -16,12 +66,104 @@
 
 - Arrow keys now select and focus the previous or next tab in Product Tour, Research, Design System, Onboarding and Growth, matching the private photo steps. Product Tour and Onboarding keep one Tab stop on the selected tab. The encrypted bundle is rebuilt.
 
+## 2026-12-03 — RMT: compact team card on phones
+- Below 640 px the Cross-functional team card uses smaller chips and spacing, with "Back-end" / "Front-end" as short labels. Tablet and desktop are unchanged.
+
+## 2026-12-03 — RMT: shorter on phones
+- Below 640 px only: the five stakeholder changes are compact rows that open on tap (the first starts open); Context shows three key tasks with "Show all", the team as chips and "How I owned it" in two columns; each Alternatives card keeps its title and status visible and opens its details on tap. Tablet and desktop are unchanged. At 375 px the case went from about 28 screens to 24.5.
+
+## 2026-12-03 — bloBrew shorter on phones
+
+- Below 640px: Reflection challenges collapse to tappable titles, the three purchase flows share one tabbed block, and the desktop screen gallery in 5.2 is hidden.
+
+## 2026-12-03 — HisLovers onboarding screens stack on phones
+
+- Onboarding activation Before and After no longer squeeze the desktop screenshot and the phone into one 256px row below 640px. Desktop is a full-width 4:3 frame; the phone sits underneath at a normal width. From 640px they stay side by side.
+
+## 2026-12-03 — RMT Contents matches the HisLovers format on phones
+- Contents now reads "Contents · 7 chapters" with a two-column grid of rounded number-plus-title buttons (at least 44 px tall) on phones, four columns from tablet up, keeping the RMT amber accent.
+
+## 2026-12-03 — bloBrew product tour tabs on phones
+
+- The four tour tabs sit in one row with progress bars below 640px, matching the HisLovers tour.
+
+## 2026-12-03 — bloBrew hero tags
+
+- Hero tags wrap onto new lines on phones instead of scrolling sideways.
+
+## 2026-12-03 — RMT hero tags wrap on phones
+- The hero tags wrap onto as many rows as needed instead of scrolling sideways; on desktop they still fit on one line.
+
+## 2026-12-03 — bloBrew Design system on phones
+
+- Section 4.2 shows dedicated 4:5 close-up crops below 640px so labels stay readable.
+
+## 2026-12-03 — bloBrew offers table naming
+
+- In the Filters / Table image of section 4.2, "My Grain #9–13" now reads "Dewar's #9–13" (image only; the Figma component is unchanged).
+
+## 2026-12-03 — bloBrew Design system tabs show complexity
+
+- Section 4.2 tabs are now Themes (Light / Dark), Inputs, Filters / Table and Product Cards, each cropped to the viewer's 2.27:1 shape so nothing is cut off.
+
+## 2026-12-03 — bloBrew case study uses the Homepage colors
+
+- Brand colors tags now list the six main Homepage colors under their Design System names (Primary, Secondary, Foreground, Text color, Background, Button color).
+- Case study lime changed from #ECFF68 to the Design System Secondary #DFFD6B, with Arctic Lime 700 (#D1F446) on hover.
+
+## 2026-12-03 — bloBrew crops and Brand identity link
+
+- Design system tab images are now close-up crops instead of whole pages.
+- Added an Open Brand identity button (Figma prototype) to section 4.1.
+
+## 2026-12-03 — bloBrew Design system tabs
+
+- Section 4.2 now has four tabs exported from the Design System file: Buttons, Product Cards / Articles · Desktop, Accessibility and Navigation (replacing Table of content, Product cards and Breadcrumb).
+
+## 2026-12-03 — bloBrew Mission screen refresh
+
+- Replaced the Brand identity Mission page with the current Figma export (bloBrew name in the statement, updated body typeface).
+
+## 2026-12-03 — bloBrew Brand identity layout
+
+- Page order and tab names follow the Figma deck: Overview, Table of contents, Mission, The brand, Logo anatomy, Logo variations, Colors, Typography, Website, Print.
+- Page tabs moved to a left column with pages auto-flipping on the right (pause and manual selection); the large palette became compact color tags (local case study only).
+
+## 2026-12-03 — bloBrew Product model redesign
+
+- Section 5.1 is one compact block: animated NFT, bottle and ETH movement, three synced steps, an outcome summary and the selected path’s details, replacing the three tall cards (local case study only).
+
+## 2026-12-03 — bloBrew full click-through QA
+
+- All galleries (Research, Process, Design System, promo, product screens, Brand identity, tour and mobile carousel captions) now keep a constant height while switching tabs (local case study only).
+
+## 2026-12-03 — bloBrew purchase flow blocks and bottle name
+
+- Flow blocks keep a constant height while switching steps; Make an offer shows its screens whole, ending on the Offers table.
+- Cart, collection, offer and redeemed screens now use the bottle name from the product page (including the Offers table, previously "My Grain") (local repaint; Figma unchanged).
+- Purchase flow blocks keep the same width as the other blocks, show screens about 20% smaller, and are split into Buy Now, Make an offer and Redeem flows.
+
+## 2026-12-03 — bloBrew purchase walkthrough
+
+- The cart block now starts on the Product page and the Select Edition panel (desktop and mobile), then plays all eight steps to Congrats automatically, with click cues, a pause button and manual selection (local case study only).
+
+## 2026-12-03 — bloBrew Product model animation
+
+- Section 5.1 now animates where the NFT and the bottle go for Resell, Hold and Redeem, highlights the matching card, and offers pause and manual selection (local case study only).
+
+## 2026-12-03 — bloBrew final QA
+
+- Contents chapter buttons are at least 44px tall on phones; status note about the cart screens corrected.
+
 ## 2026-12-03 — Sharper "Other projects" covers in the HisLovers case study
 
 - The RMT and bloBrew covers (`other-rmt.webp`, `other-blobrew.webp`, 2160×1564) now use the crisp MacBook/tablet and iPhone mockups at the same framing as before. The black badge is redrawn as text and the logos are sharpened from the old covers. The blurry 1080×782 JPEGs are kept in `site/.case-study-originals/`. The encrypted bundle is rebuilt.
 
 ## 2026-12-02 — bloBrew restructured into the seven-chapter format
 
+- Reflection rewritten in the HisLovers shape: three challenges with "What I did", two takeaways, four next steps and a closing statement. First-person wording is drafted from the project's screens and needs Vitaliy's review.
+- Purchase flow (5.3) sized to the viewport: the desktop cart screen narrows to follow the screen height (overlays scale with it), the mobile cart phone shrinks the same way, the cart caption is tighter, and the resell/redeem gallery screens are capped by viewport height.
+- Design System (4.2) now fits the viewport: the preview height follows the screen (between 12rem and 30rem), and the Open Design System button moved from below the three cards to the gallery caption beside Open full size, so the tabs and the button are visible together.
 - Carousel gains a Profile page (now ten): the Update profile sheet from the V3.0 Mobile adaptive frames, composed into a 430×932 phone viewport (status bar and Safari bar from the Product screen). The Figma frame had two typos, "Update profle" and "Firt name", which were repainted as "Update profile" and "First name". The three cart chips are shortened to Payment, Purchase and Congrats so all ten chips and the play button stay on one row. The mobile My profile frame in Figma shows collection cards under the Profile Info heading, so it was not used.
 - Carousel phone shadow made smaller: `PhoneFrame` now takes an optional `shadow` class (default unchanged for the tour and the cart), and the carousel phones use `0 4px 10px -2px` at 30% instead of `0 10px 30px` at 45%, so the soft halo around the centre phone is much tighter.
 - Carousel shadow fixed: `will-change: transform` on the phones promoted each one to its own layer and clipped the soft phone shadow to a rectangle, which showed as a pale box behind the centre phone. The hint is removed; the transform and opacity transitions are unchanged.
