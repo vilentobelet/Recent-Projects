@@ -1,5 +1,9 @@
 # Product Badge Board — Changelog
 
+## 2026-12-04 — Impact callout on cards
+
+- Impact sits under the idea in a quiet plate: a small orange trend icon and one line of text, with the full line on hover.
+
 ## 2026-12-04 — Cards show role, impact, and separate links
 
 - Each card shows the role and dates under the name, and an Impact line when one is set. The actions are Read case study (or Case study soon), plus Figma and Website when those links exist. A locked public case study shows a lock on the button. The Figma password key stays on the Figma button.

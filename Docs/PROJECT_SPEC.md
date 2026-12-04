@@ -17,7 +17,7 @@ Each project supports:
 - Product name.
 - Role and timeline, shown under the name. Defaults are Lead Product Designer and 2024–2025.
 - Product idea/short description.
-- Optional one-line impact.
+- Optional impact, shown under the idea as a quiet plate: a small orange trend icon and one line of text. The full line is available on hover.
 - One or more industry/category tags, entered as comma-separated values.
 - Optional Figma link and optional website link. The original link remains a fallback when those are empty.
 - Optional password.
@@ -42,7 +42,7 @@ Each project supports:
 - View mode, selected category, and scroll position persist within the browser session. In a new session, the star-shaped Featured filter before `All` is selected by default and shows only featured projects.
 - Cards view uses two columns on desktop and one column on mobile. Cards fill left to right, then the next row (not masonry).
 - Compact view uses a two-column row from 768px (identity | actions) and stacks on phones. Titles stay on one truncated line; long URLs show host plus short path segments (Figma file keys are omitted), with the full URL in the tooltip.
-- Industry tags appear under the idea, after the Impact line when one is set, and remain visually secondary.
+- Industry tags appear under the idea, after the Impact plate when one is set, and remain visually secondary.
 - Featured projects appear before regular projects and display a Featured badge.
 - Cards view actions sit on one row: an orange `Read case study` button when a case study exists, otherwise that slot is empty; `Case study soon` when the study is still unpublished off localhost; a Figma button and a Website button when those links exist. A password-gated public case study shows a lock on Read case study. The Figma button keeps a key that copies the stored password. Website opens in a new tab and does not copy a password.
 - Password copy uses a toast only, so the row does not shift.

@@ -1,7 +1,7 @@
 "use client";
 
 import { CSSProperties, FormEvent, KeyboardEvent, MouseEvent, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowRight, BookOpen, CalendarDays, Check, ExternalLink, Globe2, GripVertical, Hourglass, ImagePlus, KeyRound, Layers3, LayoutGrid, LoaderCircle, LockKeyhole, PackagePlus, Pencil, Plus, Rows3, Save, Sparkles, Star, Trash2, UserRound, X } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, Check, ExternalLink, Globe2, GripVertical, Hourglass, ImagePlus, KeyRound, Layers3, LayoutGrid, LoaderCircle, LockKeyhole, PackagePlus, Pencil, Plus, Rows3, Save, Sparkles, Star, Trash2, TrendingUp, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { HisLoversCaseStudy, OTHER_PROJECT_NAMES, PUBLIC_LOCKED_CASES } from "@/components/case-study/hislovers-case-study";
@@ -670,10 +670,12 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
             </div>
             <div className="mb-2.5 lg:min-h-[7.5rem]">
               <p title={product.idea} className="line-clamp-3 text-sm leading-5 text-zinc-300 [overflow-wrap:anywhere] md:[overflow-wrap:normal]">{product.idea}</p>
-              {product.impact && <div className="mt-2 flex min-w-0 items-center gap-2 text-xs">
-                <span className="shrink-0 font-semibold uppercase tracking-[0.1em] text-orange-400">Impact</span>
-                <span title={product.impact} className="min-w-0 truncate text-zinc-300">{product.impact}</span>
-              </div>}
+              {product.impact && (
+                <p title={product.impact} className="mt-3 flex min-w-0 items-center gap-2.5 rounded-lg bg-white/[0.045] px-3 py-2 text-sm text-zinc-200">
+                  <TrendingUp aria-hidden="true" className="size-3.5 shrink-0 text-orange-400" />
+                  <span className="min-w-0 truncate">{product.impact}</span>
+                </p>
+              )}
               {tagBadges}
             </div>
             {/* Cards share three subgrid rows (header, content, actions) with their row neighbour. */}
