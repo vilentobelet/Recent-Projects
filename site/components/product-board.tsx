@@ -572,11 +572,10 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
   const hasCaseStudy = Boolean(caseStudy || inProgress);
   const caseStudyLocked = PUBLIC_LOCKED_CASES.includes(product.name);
   const showFigmaOnCard = Boolean(figmaLink && (!hasCaseStudy || !websiteLink));
-  const cardsActionWidth = viewMode === "cards" ? "min-w-0 flex-1 justify-center" : "shrink-0";
-  const quietActionClass = `h-10 rounded-xl border border-white/[0.12] bg-white/[0.04] text-zinc-200 shadow-none hover:border-white/[0.2] hover:bg-white/[0.08] hover:text-white ${cardsActionWidth}`;
-  const figmaButton = figmaLink ? (
+  const quietActionClass = (widthClass: string) => `h-10 rounded-xl border border-white/[0.12] bg-white/[0.04] text-zinc-200 shadow-none hover:border-white/[0.2] hover:bg-white/[0.08] hover:text-white ${widthClass}`;
+  const renderFigmaButton = (widthClass: string) => figmaLink ? (
     <TooltipProvider delayDuration={180}>
-      <div className={`inline-flex h-10 overflow-hidden rounded-xl border border-white/[0.12] bg-white/[0.04] text-zinc-200 transition-colors hover:border-white/[0.2] hover:bg-white/[0.08] hover:text-white ${cardsActionWidth}`}>
+      <div className={`inline-flex h-10 overflow-hidden rounded-xl border border-white/[0.12] bg-white/[0.04] text-zinc-200 transition-colors hover:border-white/[0.2] hover:bg-white/[0.08] hover:text-white ${widthClass}`}>
         <Tooltip>
           <TooltipTrigger asChild>
             <a href={figmaLink} target="_blank" rel="noreferrer" onClick={openFigma} className="inline-flex h-full min-w-0 flex-1 items-center justify-center gap-2 px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-orange-400/70 focus-visible:ring-inset">
@@ -609,7 +608,10 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
       </div>
     </TooltipProvider>
   ) : null;
-  const websiteButton = websiteLink ? <TooltipProvider delayDuration={180}><Tooltip><TooltipTrigger asChild><Button asChild size="sm" className={`${quietActionClass} px-3`}><a href={websiteLink} target="_blank" rel="noreferrer">Website<ExternalLink aria-hidden="true" className="size-3.5" /></a></Button></TooltipTrigger><TooltipContent side="top" sideOffset={8} className="max-w-sm break-all bg-zinc-100 text-zinc-900">Open {websiteLink}</TooltipContent></Tooltip></TooltipProvider> : null;
+  const renderWebsiteButton = (widthClass: string) => websiteLink ? <TooltipProvider delayDuration={180}><Tooltip><TooltipTrigger asChild><Button asChild size="sm" className={`${quietActionClass(widthClass)} px-3`}><a href={websiteLink} target="_blank" rel="noreferrer">Website<ExternalLink aria-hidden="true" className="size-3.5" /></a></Button></TooltipTrigger><TooltipContent side="top" sideOffset={8} className="max-w-sm break-all bg-zinc-100 text-zinc-900">Open {websiteLink}</TooltipContent></Tooltip></TooltipProvider> : null;
+  const stretchedAction = "min-w-0 flex-1 justify-center";
+  const figmaButton = renderFigmaButton(viewMode === "cards" ? stretchedAction : "shrink-0");
+  const websiteButton = renderWebsiteButton(viewMode === "cards" ? stretchedAction : "shrink-0");
   const [progressOpen, setProgressOpen] = useState(false);
   const readCaseStudy = () => (inProgress ? setProgressOpen(true) : onOpenCaseStudy(product.name));
   const progressDialog = inProgress ? <CaseStudyInProgressDialog product={product} open={progressOpen} onOpenChange={setProgressOpen} /> : null;
@@ -619,8 +621,7 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
       <span className="min-w-0">{product.impact}</span>
     </p>
   ) : null;
-  const iconActionClass = "grid size-10 shrink-0 place-items-center rounded-xl border border-white/[0.12] bg-white/[0.04] text-zinc-200";
-  const caseStudyClass = inProgress ? "h-10 min-w-0 flex-1 justify-center rounded-xl border border-orange-500/45 bg-orange-500/[0.06] px-3 font-medium text-orange-300 shadow-none hover:border-orange-400/60 hover:bg-orange-500/[0.1] hover:text-orange-200" : "h-10 min-w-0 flex-1 justify-center rounded-xl bg-orange-500 px-3 font-semibold text-zinc-950 shadow-none hover:bg-orange-400";
+  const caseStudyClass = inProgress ? "h-10 min-w-0 flex-1 justify-center rounded-xl border border-orange-500/45 bg-orange-500/[0.06] px-3 font-medium text-orange-300 shadow-none hover:border-orange-400/60 hover:bg-orange-500/[0.1] hover:text-orange-200" : "group/study h-10 min-w-0 flex-1 justify-center rounded-xl bg-orange-500 px-3 font-semibold text-zinc-950 shadow-none hover:bg-orange-400";
 
   return (
     <article
@@ -652,11 +653,9 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
                 </div>
               </div>
               <div className="flex min-w-0 w-full flex-col gap-2">
-                <div className="flex w-full items-center gap-1.5 md:hidden">
-                  {hasCaseStudy && <Button type="button" size="sm" onClick={readCaseStudy} aria-label={inProgress ? "Case study in progress" : caseStudyLocked ? "Case study, password required" : "Case study"} className={caseStudyClass}>{inProgress ? <Hourglass aria-hidden="true" className="size-4" /> : caseStudyLocked ? <LockKeyhole aria-hidden="true" className="size-4" /> : <BookOpen aria-hidden="true" className="size-4" />}{inProgress ? "Case study soon" : "Case study"}</Button>}
-                  {figmaLink && <a href={figmaLink} target="_blank" rel="noreferrer" onClick={openFigma} aria-label="Figma" className={iconActionClass}><FigmaMark /></a>}
-                  {figmaLink && product.password && <button type="button" aria-label="Copy Figma password" onClick={() => void copyField(product.password, "password")} className={iconActionClass}><KeyRound className="size-4" /></button>}
-                  {websiteLink && <a href={websiteLink} target="_blank" rel="noreferrer" aria-label="Website" className={iconActionClass}><Globe2 className="size-4" /></a>}
+                <div className="flex w-full min-w-0 flex-nowrap items-center gap-2 md:hidden">
+                  {hasCaseStudy && <Button type="button" size="sm" onClick={readCaseStudy} aria-label={inProgress ? "Read case study, in progress" : caseStudyLocked ? "Read case study, password required" : "Read case study"} className={caseStudyClass}>{inProgress ? <Hourglass aria-hidden="true" className="size-4" /> : caseStudyLocked ? <LockKeyhole aria-hidden="true" className="size-4" /> : <BookOpen aria-hidden="true" className="size-4" />}{inProgress ? "Case study soon" : "Read case study"}{!inProgress && <ArrowRight className="size-4 transition-transform duration-200 group-hover/study:translate-x-1" />}</Button>}
+                  {(showFigmaOnCard || Boolean(websiteLink)) && <div className="flex min-w-0 flex-1 items-center gap-2">{showFigmaOnCard && renderFigmaButton(stretchedAction)}{renderWebsiteButton(stretchedAction)}</div>}
                 </div>
                 <div className="hidden min-w-0 w-full flex-wrap items-center justify-end gap-1.5 md:flex">
                   {showFigmaOnCard && figmaButton}

@@ -1,5 +1,9 @@
 # Product Badge Board — Changelog
 
+## 2026-12-04 — Compact actions match Cards on phones
+
+- On a phone, Compact uses the Cards action row. A lone Figma or Website button stretches across the card, and a case study sits beside Figma or Website as two equal buttons. The Figma password key stays on the Figma button. Desktop Compact is unchanged.
+
 ## 2026-12-04 — Owner-mode card lines ship on the public board
 
 - Role, dates, and Impact entered for HisLovers, RoadManTech, bloBrew, Fieldnode, and Fieldnode Design System now travel with the GitHub Pages board, so a phone shows the same lines as Owner mode on the computer.

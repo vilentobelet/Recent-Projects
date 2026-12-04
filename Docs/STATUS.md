@@ -5,7 +5,7 @@ Last updated: 2026-12-04
 ## GitHub Pages
 
 - Workflow: `.github/workflows/deploy-pages.yml`
-- Source: `site/pages-spa/` compiles `site/components/product-board.tsx` (same UI as localhost:5173). Cards show role, dates, and an Impact plate that wraps on a narrow screen. Those owner-mode lines for the five featured cards ship in the public board. Compact does not show Impact. On phones, Compact hides tags and uses icon buttons for Figma and Website. `npm --prefix standalone run build` writes the artifact; CI installs `site/` deps first.
+- Source: `site/pages-spa/` compiles `site/components/product-board.tsx` (same UI as localhost:5173). Cards show role, dates, and an Impact plate that wraps on a narrow screen. Those owner-mode lines for the five featured cards ship in the public board. Compact does not show Impact. On phones, Compact hides tags and uses the same stretched Figma, Website, and case-study buttons as Cards. `npm --prefix standalone run build` writes the artifact; CI installs `site/` deps first.
 - Shared artifact: `outputs/pages/index.html` (local preview at http://127.0.0.1:4173/ and the Pages upload path).
 - Off Vinext hosts, the board calls `https://product-badge-board.vilento-belet.chatgpt.site` for API reads/writes.
 - Notion copy of the same HTML: `outputs/notion-product-badge.html`.
