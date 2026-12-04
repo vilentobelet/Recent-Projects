@@ -34,9 +34,13 @@ type ProductDraft = Omit<Product, "id" | "sortOrder">;
 const EMPTY_DRAFT: ProductDraft = { industry: "", name: "", idea: "", impact: "", role: DEFAULT_PROJECT_ROLE, timeline: DEFAULT_PROJECT_TIMELINE, link: "", figmaLink: "", websiteLink: "", password: "", color: "orange", logoUrl: "", featured: false };
 const DEFAULT_CATEGORY = "Featured";
 const LOCAL_IMPACT_CACHE_KEY = "product-badge-impact-drafts-v1";
-// The live board API does not store Impact yet, so these lines ship with the public page and show on every device.
-const PUBLISHED_IMPACT_BY_NAME: Record<string, string> = {
-  "Fieldnode - Design System": "Rebuilt on shadcn into a more scalable component architecture",
+// The live board API does not store role, dates, or Impact yet. These owner-mode lines ship with the public page so every device, including a phone, shows them.
+const PUBLISHED_CARD_DETAILS: Record<string, { role?: string; timeline?: string; impact?: string }> = {
+  HisLovers: { role: "Lead Product Designer", timeline: "Mar 2023 – Aug 2024", impact: "+15 pp onboarding conversion · Premium 2% → 5–7% · MAU 950 → 3,000+" },
+  "RoadManTech - RMT": { role: "Lead Product Designer", timeline: "Jun 2025 – Nov 2025", impact: "In production · 114 screens · 16 flows · UI kit from scratch" },
+  bloBrew: { role: "Lead Product Designer", timeline: "Apr 2022 – Jan 2023", impact: "6 checkout steps · 3 post-purchase paths · 2 promo landing · 1 Design System" },
+  Fieldnode: { role: "Lead Product Designer", timeline: "Nov 2024 – Present", impact: "Update a Core Product Flows, simplified tons of Forms" },
+  "Fieldnode - Design System": { role: "Lead Product Designer", timeline: "November 2025 – Present", impact: "Rebuilt on SHACN into a more scalable Component DS Architecture" },
 };
 const LOCAL_ROLE_CACHE_KEY = "product-badge-role-drafts-v1";
 const LOCAL_TIMELINE_CACHE_KEY = "product-badge-timeline-drafts-v1";
@@ -775,7 +779,7 @@ export default function ProductBoard() {
       : fallback;
   }, [activeCase]);
   const loadProducts = useCallback(async () => {
-    try { const response = await boardFetch("/api/products", { cache: "no-store" }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Could not load products"); const localImpacts = readLocalTextDrafts(LOCAL_IMPACT_CACHE_KEY); const localRoles = readLocalTextDrafts(LOCAL_ROLE_CACHE_KEY); const localTimelines = readLocalTextDrafts(LOCAL_TIMELINE_CACHE_KEY); const localFigmaLinks = readLocalTextDrafts(LOCAL_FIGMA_LINK_CACHE_KEY); const localWebsiteLinks = readLocalTextDrafts(LOCAL_WEBSITE_LINK_CACHE_KEY); const nextProducts = Array.isArray(payload.products) ? payload.products.map((product: Product) => { const legacyLink = String(product.link || ""); const legacyIsFigma = legacyLink && getLinkKind(legacyLink) !== "Site"; return { ...product, impact: String(product.impact || localImpacts[String(product.id)] || PUBLISHED_IMPACT_BY_NAME[String(product.name)] || ""), role: String(product.role || localRoles[String(product.id)] || DEFAULT_PROJECT_ROLE), timeline: String(product.timeline || localTimelines[String(product.id)] || DEFAULT_PROJECT_TIMELINE), figmaLink: String(product.figmaLink || localFigmaLinks[String(product.id)] || (legacyIsFigma ? legacyLink : "")), websiteLink: String(product.websiteLink || localWebsiteLinks[String(product.id)] || (!legacyIsFigma ? legacyLink : "")) }; }) : []; setProducts(nextProducts); setError(""); }
+    try { const response = await boardFetch("/api/products", { cache: "no-store" }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Could not load products"); const localImpacts = readLocalTextDrafts(LOCAL_IMPACT_CACHE_KEY); const localRoles = readLocalTextDrafts(LOCAL_ROLE_CACHE_KEY); const localTimelines = readLocalTextDrafts(LOCAL_TIMELINE_CACHE_KEY); const localFigmaLinks = readLocalTextDrafts(LOCAL_FIGMA_LINK_CACHE_KEY); const localWebsiteLinks = readLocalTextDrafts(LOCAL_WEBSITE_LINK_CACHE_KEY); const nextProducts = Array.isArray(payload.products) ? payload.products.map((product: Product) => { const legacyLink = String(product.link || ""); const legacyIsFigma = legacyLink && getLinkKind(legacyLink) !== "Site"; return { ...product, impact: String(product.impact || localImpacts[String(product.id)] || PUBLISHED_CARD_DETAILS[String(product.name)]?.impact || ""), role: String(product.role || localRoles[String(product.id)] || PUBLISHED_CARD_DETAILS[String(product.name)]?.role || DEFAULT_PROJECT_ROLE), timeline: String(product.timeline || localTimelines[String(product.id)] || PUBLISHED_CARD_DETAILS[String(product.name)]?.timeline || DEFAULT_PROJECT_TIMELINE), figmaLink: String(product.figmaLink || localFigmaLinks[String(product.id)] || (legacyIsFigma ? legacyLink : "")), websiteLink: String(product.websiteLink || localWebsiteLinks[String(product.id)] || (!legacyIsFigma ? legacyLink : "")) }; }) : []; setProducts(nextProducts); setError(""); }
     catch (loadError) { setError(loadError instanceof Error ? loadError.message : "Could not load products"); }
     finally { setLoading(false); }
   }, []);

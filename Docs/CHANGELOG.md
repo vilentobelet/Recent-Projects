@@ -1,5 +1,9 @@
 # Product Badge Board — Changelog
 
+## 2026-12-04 — Owner-mode card lines ship on the public board
+
+- Role, dates, and Impact entered for HisLovers, RoadManTech, bloBrew, Fieldnode, and Fieldnode Design System now travel with the GitHub Pages board, so a phone shows the same lines as Owner mode on the computer.
+
 ## 2026-12-04 — Impact wraps in Cards and stays out of Compact
 
 - Cards view lets the Impact line wrap on a narrow screen. Compact view no longer shows Impact on desktop or on a phone.
