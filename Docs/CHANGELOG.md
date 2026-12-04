@@ -1,5 +1,9 @@
 # Product Badge Board — Changelog
 
+## 2026-12-04 — Impact travels with the public board
+
+- The live product API does not return Impact, so a phone never saw lines that existed only in the computer browser. The Fieldnode Design System outcome now ships in the public board and shows on every device.
+
 ## 2026-12-04 — Impact and a simpler Compact view on phones
 
 - Compact view shows the same Impact plate as Cards. On phones the idea is one line, tags are hidden, and Figma, the password key, and Website are icon buttons next to the case-study action.
