@@ -1,5 +1,9 @@
 # Product Badge Board — Changelog
 
+## 2026-12-04 — Impact and a simpler Compact view on phones
+
+- Compact view shows the same Impact plate as Cards. On phones the idea is one line, tags are hidden, and Figma, the password key, and Website are icon buttons next to the case-study action.
+
 ## 2026-12-04 — Impact callout on cards
 
 - Impact sits under the idea in a quiet plate: a small orange trend icon and one line of text, with the full line on hover.

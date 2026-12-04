@@ -552,7 +552,7 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
     finally { setSaving(false); }
   }
 
-  const tagBadges = <div className={`mt-2 flex gap-1 ${viewMode === "compact" ? "flex-nowrap overflow-hidden" : "flex-wrap"}`}>{tags.map((tag) => <span key={tag} className="shrink-0 rounded-md border border-white/[0.08] bg-black/10 px-1.5 py-px text-[0.6rem] font-semibold uppercase tracking-[0.07em] text-zinc-400">{tag}</span>)}</div>;
+  const tagBadges = <div className={`mt-2 gap-1 ${viewMode === "compact" ? "hidden flex-nowrap overflow-hidden md:flex" : "flex flex-wrap"}`}>{tags.map((tag) => <span key={tag} className="shrink-0 rounded-md border border-white/[0.08] bg-black/10 px-1.5 py-px text-[0.6rem] font-semibold uppercase tracking-[0.07em] text-zinc-400">{tag}</span>)}</div>;
   const adminTools = isAdmin && <div className="flex shrink-0 items-center gap-1">
     <Button variant="ghost" size="icon-sm" draggable onDragStart={(event) => { event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", String(product.id)); onDragStart(product.id); }} onDragEnd={onDragEnd} onPointerDown={(event) => { if (event.pointerType === "mouse") return; event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); onDragStart(product.id); }} onPointerMove={(event) => { if (event.pointerType !== "mouse" && draggingId === product.id) onPointerMove(event.clientX, event.clientY); }} onPointerUp={(event) => { if (event.pointerType === "mouse") return; if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); onPointerDrop(); }} aria-label={`Move ${product.name}`} title="Drag to reorder" className="touch-none cursor-grab rounded-lg text-zinc-500 hover:bg-orange-500/10 hover:text-orange-300 active:cursor-grabbing"><GripVertical /></Button>
     <Button variant="ghost" size="icon-sm" onClick={() => setEditing(true)} aria-label={`Edit ${product.name}`} className="rounded-lg text-zinc-500 hover:bg-white/5 hover:text-white"><Pencil /></Button>
@@ -605,6 +605,14 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
   const [progressOpen, setProgressOpen] = useState(false);
   const readCaseStudy = () => (inProgress ? setProgressOpen(true) : onOpenCaseStudy(product.name));
   const progressDialog = inProgress ? <CaseStudyInProgressDialog product={product} open={progressOpen} onOpenChange={setProgressOpen} /> : null;
+  const impactPlate = product.impact ? (
+    <p title={product.impact} className="mt-2.5 flex min-w-0 items-center gap-2.5 rounded-lg bg-white/[0.045] px-3 py-2 text-sm text-zinc-200">
+      <TrendingUp aria-hidden="true" className="size-3.5 shrink-0 text-orange-400" />
+      <span className="min-w-0 truncate">{product.impact}</span>
+    </p>
+  ) : null;
+  const iconActionClass = "grid size-10 shrink-0 place-items-center rounded-xl border border-white/[0.12] bg-white/[0.04] text-zinc-200";
+  const caseStudyClass = inProgress ? "h-10 min-w-0 flex-1 justify-center rounded-xl border border-orange-500/45 bg-orange-500/[0.06] px-3 font-medium text-orange-300 shadow-none hover:border-orange-400/60 hover:bg-orange-500/[0.1] hover:text-orange-200" : "h-10 min-w-0 flex-1 justify-center rounded-xl bg-orange-500 px-3 font-semibold text-zinc-950 shadow-none hover:bg-orange-400";
 
   return (
     <article
@@ -631,12 +639,19 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
                     {Boolean(product.featured) && <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-orange-500/30 bg-orange-500/15 px-1.5 py-px text-[0.6rem] font-semibold uppercase tracking-[0.07em] text-orange-300"><Sparkles className="size-2.5" />Featured</span>}
                   </div>
                   <p className="mt-0.5 truncate text-xs font-medium text-zinc-500">{product.role || DEFAULT_PROJECT_ROLE} <span aria-hidden="true" className="text-zinc-600">·</span> {product.timeline || DEFAULT_PROJECT_TIMELINE}</p>
-                  <p className="mt-0.5 line-clamp-2 text-sm leading-5 text-zinc-400 md:line-clamp-1">{product.idea}</p>
+                  <p className="mt-0.5 line-clamp-1 text-sm leading-5 text-zinc-400">{product.idea}</p>
+                  {impactPlate}
                   {tagBadges}
                 </div>
               </div>
               <div className="flex min-w-0 w-full flex-col gap-2">
-                <div className="flex min-w-0 w-full flex-wrap items-center justify-end gap-1.5">
+                <div className="flex w-full items-center gap-1.5 md:hidden">
+                  {hasCaseStudy && <Button type="button" size="sm" onClick={readCaseStudy} aria-label={inProgress ? "Case study in progress" : caseStudyLocked ? "Case study, password required" : "Case study"} className={caseStudyClass}>{inProgress ? <Hourglass aria-hidden="true" className="size-4" /> : caseStudyLocked ? <LockKeyhole aria-hidden="true" className="size-4" /> : <BookOpen aria-hidden="true" className="size-4" />}{inProgress ? "Case study soon" : "Case study"}</Button>}
+                  {figmaLink && <a href={figmaLink} target="_blank" rel="noreferrer" onClick={openFigma} aria-label="Figma" className={iconActionClass}><FigmaMark /></a>}
+                  {figmaLink && product.password && <button type="button" aria-label="Copy Figma password" onClick={() => void copyField(product.password, "password")} className={iconActionClass}><KeyRound className="size-4" /></button>}
+                  {websiteLink && <a href={websiteLink} target="_blank" rel="noreferrer" aria-label="Website" className={iconActionClass}><Globe2 className="size-4" /></a>}
+                </div>
+                <div className="hidden min-w-0 w-full flex-wrap items-center justify-end gap-1.5 md:flex">
                   {showFigmaOnCard && figmaButton}
                   {websiteButton}
                   {hasCaseStudy && <Button
@@ -670,12 +685,7 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
             </div>
             <div className="mb-2.5 lg:min-h-[7.5rem]">
               <p title={product.idea} className="line-clamp-3 text-sm leading-5 text-zinc-300 [overflow-wrap:anywhere] md:[overflow-wrap:normal]">{product.idea}</p>
-              {product.impact && (
-                <p title={product.impact} className="mt-3 flex min-w-0 items-center gap-2.5 rounded-lg bg-white/[0.045] px-3 py-2 text-sm text-zinc-200">
-                  <TrendingUp aria-hidden="true" className="size-3.5 shrink-0 text-orange-400" />
-                  <span className="min-w-0 truncate">{product.impact}</span>
-                </p>
-              )}
+              {impactPlate}
               {tagBadges}
             </div>
             {/* Cards share three subgrid rows (header, content, actions) with their row neighbour. */}
