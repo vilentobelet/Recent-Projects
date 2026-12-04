@@ -1,7 +1,7 @@
 "use client";
 
 import { CSSProperties, FormEvent, KeyboardEvent, MouseEvent, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowRight, BookOpen, CalendarDays, Check, ExternalLink, Globe2, GripVertical, ImagePlus, KeyRound, Layers3, LayoutGrid, Link2, LoaderCircle, LockKeyhole, PackagePlus, Pencil, Plus, Rows3, Save, Sparkles, Star, Trash2, UserRound, X } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, Check, ExternalLink, Globe2, GripVertical, Hourglass, ImagePlus, KeyRound, Layers3, LayoutGrid, LoaderCircle, LockKeyhole, PackagePlus, Pencil, Plus, Rows3, Save, Sparkles, Star, Trash2, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { HisLoversCaseStudy, OTHER_PROJECT_NAMES, PUBLIC_LOCKED_CASES } from "@/components/case-study/hislovers-case-study";
@@ -27,10 +27,17 @@ const COLOR_THEMES = {
 type ProductColor = keyof typeof COLOR_THEMES;
 type ViewMode = "cards" | "compact";
 type LinkKind = "Site" | "Figma" | "Prototype";
-export type Product = { id: number; industry: string; name: string; idea: string; link: string; password: string; color: ProductColor; logoUrl: string; featured: boolean | number; sortOrder: number };
+const DEFAULT_PROJECT_ROLE = "Lead Product Designer";
+const DEFAULT_PROJECT_TIMELINE = "2024–2025";
+export type Product = { id: number; industry: string; name: string; idea: string; impact: string; role: string; timeline: string; link: string; figmaLink: string; websiteLink: string; password: string; color: ProductColor; logoUrl: string; featured: boolean | number; sortOrder: number };
 type ProductDraft = Omit<Product, "id" | "sortOrder">;
-const EMPTY_DRAFT: ProductDraft = { industry: "", name: "", idea: "", link: "", password: "", color: "orange", logoUrl: "", featured: false };
+const EMPTY_DRAFT: ProductDraft = { industry: "", name: "", idea: "", impact: "", role: DEFAULT_PROJECT_ROLE, timeline: DEFAULT_PROJECT_TIMELINE, link: "", figmaLink: "", websiteLink: "", password: "", color: "orange", logoUrl: "", featured: false };
 const DEFAULT_CATEGORY = "Featured";
+const LOCAL_IMPACT_CACHE_KEY = "product-badge-impact-drafts-v1";
+const LOCAL_ROLE_CACHE_KEY = "product-badge-role-drafts-v1";
+const LOCAL_TIMELINE_CACHE_KEY = "product-badge-timeline-drafts-v1";
+const LOCAL_FIGMA_LINK_CACHE_KEY = "product-badge-figma-links-v1";
+const LOCAL_WEBSITE_LINK_CACHE_KEY = "product-badge-website-links-v1";
 const CATEGORY_PREFERENCE_KEY = "product-badge-category-v2";
 type BoardProfile = { linkedinUrl: string; avatarUrl: string };
 const EMPTY_PROFILE: BoardProfile = { linkedinUrl: "", avatarUrl: "" };
@@ -81,6 +88,23 @@ function isLocalPreviewHost() {
 }
 
 const subscribeToNothing = () => () => {};
+
+function readLocalTextDrafts(key: string): Record<string, string> {
+  if (typeof window === "undefined") return {};
+  try {
+    const value = JSON.parse(localStorage.getItem(key) ?? "{}");
+    return value && typeof value === "object" ? value as Record<string, string> : {};
+  } catch { return {}; }
+}
+
+function writeLocalTextDraft(key: string, productId: number, value: string) {
+  if (typeof window === "undefined") return;
+  const drafts = readLocalTextDrafts(key);
+  if (value.trim()) drafts[String(productId)] = value.trim();
+  else delete drafts[String(productId)];
+  localStorage.setItem(key, JSON.stringify(drafts));
+}
+
 function useLocalPreview() {
   return useSyncExternalStore(subscribeToNothing, isLocalPreviewHost, () => false);
 }
@@ -235,12 +259,12 @@ async function copyText(value: string, label: string) {
 }
 
 function Field({ label, value, onChange, placeholder, type = "text", required, multiline }: { label: string; value: string; onChange: (value: string) => void; placeholder: string; type?: string; required?: boolean; multiline?: boolean }) {
-  const styles = "w-full rounded-xl border border-white/10 bg-black/25 px-3.5 py-3 text-[0.95rem] text-white outline-none transition placeholder:text-zinc-600 focus:border-orange-500/70 focus:ring-4 focus:ring-orange-500/10";
+  const styles = "w-full rounded-xl border border-white/10 bg-black/25 px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-orange-500/70 focus:ring-4 focus:ring-orange-500/10";
   return (
-    <label className="grid gap-2 text-sm font-medium text-zinc-300">
+    <label className="grid gap-1.5 text-sm font-medium text-zinc-300">
       {label}
       {multiline ? (
-        <textarea className={`${styles} min-h-24 resize-y`} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} required={required} />
+        <textarea className={`${styles} min-h-20 resize-y`} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} required={required} />
       ) : (
         <input className={styles} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} type={type} required={required} />
       )}
@@ -267,13 +291,16 @@ function TagField({ value, onChange }: { value: string; onChange: (value: string
         {tags.map((tag) => <span key={tag} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.06] px-2.5 py-1 text-xs font-semibold text-zinc-200">{tag}<button type="button" aria-label={`Remove ${tag}`} onClick={() => onChange(tags.filter((item) => item !== tag).join(", "))} className="text-zinc-500 hover:text-white"><X className="size-3" /></button></span>)}
         <input value={entry} onChange={(event) => setEntry(event.target.value)} onKeyDown={keyDown} onBlur={() => add(entry)} placeholder={tags.length ? "Add another…" : "AI, B2B, Branding…"} className="min-w-32 flex-1 border-0 bg-transparent p-1 text-sm text-white outline-none placeholder:text-zinc-600" />
       </div>
-      <span className="text-xs font-normal text-zinc-600">Press Enter or comma after each tag. Up to 8 tags.</span>
     </label>
   );
 }
 
 function ColorField({ value, onChange }: { value: ProductColor; onChange: (value: ProductColor) => void }) {
   return <fieldset className="grid gap-2"><legend className="mb-2 text-sm font-medium text-zinc-300">Card color</legend><div className="flex flex-wrap gap-2">{Object.entries(COLOR_THEMES).map(([key, theme]) => <button key={key} type="button" aria-label={theme.name} aria-pressed={value === key} onClick={() => onChange(key as ProductColor)} className={`grid size-9 place-items-center rounded-xl border transition ${value === key ? "scale-110 border-white/60 bg-white/10" : "border-white/10 bg-black/20 hover:border-white/30"}`}><span className="size-4 rounded-full" style={{ background: theme.accent }} /></button>)}</div></fieldset>;
+}
+
+function FigmaMark({ className = "size-4" }: { className?: string }) {
+  return <svg aria-hidden="true" viewBox="0 0 18 27" className={className}><path fill="#F24E1E" d="M0 4.5A4.5 4.5 0 0 1 4.5 0H9v9H4.5A4.5 4.5 0 0 1 0 4.5Z"/><path fill="#FF7262" d="M9 0h4.5a4.5 4.5 0 1 1 0 9H9V0Z"/><path fill="#A259FF" d="M0 13.5A4.5 4.5 0 0 1 4.5 9H9v9H4.5A4.5 4.5 0 0 1 0 13.5Z"/><path fill="#1ABCFE" d="M9 13.5a4.5 4.5 0 1 1 4.5 4.5A4.5 4.5 0 0 1 9 13.5Z"/><path fill="#0ACF83" d="M0 22.5A4.5 4.5 0 0 1 4.5 18H9v4.5a4.5 4.5 0 1 1-9 0Z"/></svg>;
 }
 
 function LogoUploadField({ value, token, onChange }: { value: string; token: string; onChange: (value: string) => void }) {
@@ -386,19 +413,32 @@ function PortfolioBadge() {
 
 function ProductForm({ initial, saving, token, onSave, onCancel, submitLabel }: { initial: ProductDraft; saving: boolean; token: string; onSave: (draft: ProductDraft) => Promise<void>; onCancel: () => void; submitLabel: string }) {
   const [draft, setDraft] = useState(initial);
-  async function submit(event: FormEvent) { event.preventDefault(); await onSave({ ...draft, link: normaliseLink(draft.link) }); }
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    const figmaLink = draft.figmaLink.trim() ? normaliseLink(draft.figmaLink) : "";
+    const websiteLink = draft.websiteLink.trim() ? normaliseLink(draft.websiteLink) : "";
+    await onSave({ ...draft, figmaLink, websiteLink, link: figmaLink || websiteLink });
+  }
   return (
-    <form onSubmit={submit} className="grid gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+    <form onSubmit={submit} className="grid gap-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         <TagField value={draft.industry} onChange={(industry) => setDraft({ ...draft, industry })} />
         <Field label="Product name" value={draft.name} onChange={(name) => setDraft({ ...draft, name })} placeholder="Northstar" required />
       </div>
-      <Field label="Product idea" value={draft.idea} onChange={(idea) => setDraft({ ...draft, idea })} placeholder="A short description of what this product does" required multiline />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Link" value={draft.link} onChange={(link) => setDraft({ ...draft, link })} placeholder="https://example.com" type="url" required />
-        <Field label="Password" value={draft.password} onChange={(password) => setDraft({ ...draft, password })} placeholder="Access password" />
+      <div className="grid gap-3 lg:grid-cols-[1.35fr_.65fr]">
+        <Field label="Product idea" value={draft.idea} onChange={(idea) => setDraft({ ...draft, idea })} placeholder="A short description of what this product does" required multiline />
+        <Field label="Impact" value={draft.impact} onChange={(impact) => setDraft({ ...draft, impact })} placeholder="One concise outcome" multiline />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Role" value={draft.role} onChange={(role) => setDraft({ ...draft, role })} placeholder={DEFAULT_PROJECT_ROLE} />
+        <Field label="Timeline" value={draft.timeline} onChange={(timeline) => setDraft({ ...draft, timeline })} placeholder={DEFAULT_PROJECT_TIMELINE} />
+      </div>
+      <div className="grid gap-3 lg:grid-cols-3">
+        <Field label="Figma link" value={draft.figmaLink} onChange={(figmaLink) => setDraft({ ...draft, figmaLink })} placeholder="https://figma.com/design/…" type="url" />
+        <Field label="Website link" value={draft.websiteLink} onChange={(websiteLink) => setDraft({ ...draft, websiteLink })} placeholder="https://example.com" type="url" />
+        <Field label="Figma password" value={draft.password} onChange={(password) => setDraft({ ...draft, password })} placeholder="Access password" />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
         <ColorField value={draft.color} onChange={(color) => setDraft({ ...draft, color })} />
         <LogoUploadField value={draft.logoUrl} token={token} onChange={(logoUrl) => setDraft({ ...draft, logoUrl })} />
       </div>
@@ -414,10 +454,11 @@ function ProductForm({ initial, saving, token, onSave, onCancel, submitLabel }: 
   );
 }
 
-/** Case study header action: opens the project's own link, copying its password first like the card's Open button. */
+/** Case study header action: prefer the live website; otherwise open the Figma file. */
 function OpenProjectButton({ product }: { product: Product }) {
-  const linkKind = getLinkKind(product.link);
-  const fullLink = normaliseLink(product.link);
+  const fullLink = normaliseLink(product.websiteLink || product.figmaLink || product.link);
+  const linkKind = getLinkKind(fullLink);
+  const label = product.websiteLink || linkKind === "Site" ? "Open Website" : "Open Figma";
   function open(event: MouseEvent<HTMLAnchorElement>) {
     if (!product.password || linkKind === "Site") return;
     event.preventDefault();
@@ -433,26 +474,26 @@ function OpenProjectButton({ product }: { product: Product }) {
       title={product.password && linkKind !== "Site" ? `Copies the password, then opens ${fullLink}` : `Open ${fullLink}`}
       className="inline-flex h-12 items-center gap-2 rounded-2xl border border-orange-500/40 bg-orange-500/10 px-4 text-sm font-semibold text-orange-200 transition hover:border-orange-400 hover:bg-orange-500 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/60"
     >
-      <ExternalLink className="size-4" /> Open Project
+      <ExternalLink className="size-4" /> {label}
     </a>
   );
 }
 
 // Outside a local dev host, a case study still being written opens a short notice instead of the page.
-const IN_PROGRESS_CASES: string[] = [];
+const IN_PROGRESS_CASES: string[] = ["Fieldnode"];
 
 function CaseStudyInProgressDialog({ product, open, onOpenChange }: { product: Product; open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="border-white/10 bg-[#202020] text-white sm:max-w-md">
         <DialogHeader>
-          <span className="mx-auto mb-2 grid size-12 place-items-center rounded-2xl border border-orange-500/30 bg-orange-500/10 text-orange-300 sm:mx-0"><BookOpen aria-hidden="true" className="size-5" /></span>
+          <span className="mx-auto mb-2 grid size-12 place-items-center rounded-2xl border border-orange-500/30 bg-orange-500/10 text-orange-300 sm:mx-0"><Hourglass aria-hidden="true" className="size-5" /></span>
           <DialogTitle className="text-xl tracking-[-0.02em]">Case study in progress</DialogTitle>
           <DialogDescription className="leading-6 text-zinc-400">I’m still writing up the {product.name} case study. Until it’s ready, you can open the project itself.</DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2 sm:justify-end">
           <Button type="button" variant="ghost" onClick={() => onOpenChange(false)} className="h-12 rounded-2xl px-4 text-zinc-300 hover:bg-white/5 hover:text-white">Close</Button>
-          {product.link ? <OpenProjectButton product={product} /> : null}
+          {product.figmaLink || product.websiteLink || product.link ? <OpenProjectButton product={product} /> : null}
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -462,16 +503,13 @@ function CaseStudyInProgressDialog({ product, open, onOpenChange }: { product: P
 function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId, overId, onDragStart, onDragOver, onDrop, onDragEnd, onPointerMove, onPointerDrop, onOpenCaseStudy, pending }: { pending: boolean; product: Product; viewMode: ViewMode; isAdmin: boolean; token: string; onChanged: () => Promise<void>; draggingId: number | null; overId: number | null; onDragStart: (id: number) => void; onDragOver: (id: number) => void; onDrop: (id: number) => void; onDragEnd: () => void; onPointerMove: (x: number, y: number) => void; onPointerDrop: () => void; onOpenCaseStudy: (name: string) => void }) {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [faviconFailed, setFaviconFailed] = useState(false);
   const theme = COLOR_THEMES[product.color] ?? COLOR_THEMES.orange;
   const tags = tagsFromIndustry(product.industry);
-  const linkKind = getLinkKind(product.link);
-  const fullLink = normaliseLink(product.link);
-  const displayLink = getDisplayLink(product.link);
-  const faviconUrl = getFaviconUrl(product.link);
+  const legacyLink = product.link ? normaliseLink(product.link) : "";
+  const legacyKind = legacyLink ? getLinkKind(legacyLink) : "Site";
+  const figmaLink = product.figmaLink || (legacyLink && legacyKind !== "Site" ? legacyLink : "");
+  const websiteLink = product.websiteLink || (legacyLink && legacyKind === "Site" ? legacyLink : "");
   const cardStyle = { "--card-accent": theme.accent, "--card-soft": theme.soft, "--card-border": theme.border } as CSSProperties;
-
-  useEffect(() => setFaviconFailed(false), [product.link]);
 
   async function copyField(value: string, kind: "link" | "password") {
     try {
@@ -480,13 +518,13 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
     } catch { toast.error(`Could not copy ${kind}`); }
   }
 
-  function openProduct(event: MouseEvent<HTMLAnchorElement>) {
-    if (!product.password || linkKind === "Site") return;
+  function openFigma(event: MouseEvent<HTMLAnchorElement>) {
+    if (!product.password) return;
     event.preventDefault();
     void navigator.clipboard.writeText(product.password).then(() => {
       toast.success("Password copied");
     }).catch(() => toast.error("Could not copy password"));
-    window.open(fullLink, "_blank", "noopener,noreferrer");
+    window.open(figmaLink, "_blank", "noopener,noreferrer");
   }
 
   async function update(draft: ProductDraft) {
@@ -494,6 +532,11 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
     try {
       const response = await boardFetch(`/api/products/${product.id}`, { method: "PATCH", headers: { "Content-Type": "application/json", "x-admin-token": token }, body: JSON.stringify(draft) });
       if (!response.ok) throw new Error((await response.json()).error || "Update failed");
+      writeLocalTextDraft(LOCAL_IMPACT_CACHE_KEY, product.id, draft.impact);
+      writeLocalTextDraft(LOCAL_ROLE_CACHE_KEY, product.id, draft.role);
+      writeLocalTextDraft(LOCAL_TIMELINE_CACHE_KEY, product.id, draft.timeline);
+      writeLocalTextDraft(LOCAL_FIGMA_LINK_CACHE_KEY, product.id, draft.figmaLink);
+      writeLocalTextDraft(LOCAL_WEBSITE_LINK_CACHE_KEY, product.id, draft.websiteLink);
       await onChanged(); setEditing(false); toast.success("Product updated");
     } catch (error) { toast.error(error instanceof Error ? error.message : "Update failed"); }
     finally { setSaving(false); }
@@ -509,62 +552,59 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
     finally { setSaving(false); }
   }
 
-  const tagBadges = <div className={`mt-2 flex gap-1 ${viewMode === "compact" ? "flex-nowrap overflow-hidden" : "flex-wrap"}`}>{tags.map((tag) => <span key={tag} className="shrink-0 rounded-md border border-[var(--card-border)] bg-[var(--card-soft)] px-1.5 py-px text-[0.6rem] font-semibold uppercase tracking-[0.07em] text-[var(--card-accent)]">{tag}</span>)}</div>;
+  const tagBadges = <div className={`mt-2 flex gap-1 ${viewMode === "compact" ? "flex-nowrap overflow-hidden" : "flex-wrap"}`}>{tags.map((tag) => <span key={tag} className="shrink-0 rounded-md border border-white/[0.08] bg-black/10 px-1.5 py-px text-[0.6rem] font-semibold uppercase tracking-[0.07em] text-zinc-400">{tag}</span>)}</div>;
   const adminTools = isAdmin && <div className="flex shrink-0 items-center gap-1">
     <Button variant="ghost" size="icon-sm" draggable onDragStart={(event) => { event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", String(product.id)); onDragStart(product.id); }} onDragEnd={onDragEnd} onPointerDown={(event) => { if (event.pointerType === "mouse") return; event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); onDragStart(product.id); }} onPointerMove={(event) => { if (event.pointerType !== "mouse" && draggingId === product.id) onPointerMove(event.clientX, event.clientY); }} onPointerUp={(event) => { if (event.pointerType === "mouse") return; if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); onPointerDrop(); }} aria-label={`Move ${product.name}`} title="Drag to reorder" className="touch-none cursor-grab rounded-lg text-zinc-500 hover:bg-orange-500/10 hover:text-orange-300 active:cursor-grabbing"><GripVertical /></Button>
     <Button variant="ghost" size="icon-sm" onClick={() => setEditing(true)} aria-label={`Edit ${product.name}`} className="rounded-lg text-zinc-500 hover:bg-white/5 hover:text-white"><Pencil /></Button>
     <AlertDialog><AlertDialogTrigger asChild><Button variant="ghost" size="icon-sm" aria-label={`Delete ${product.name}`} className="rounded-lg text-zinc-500 hover:bg-red-500/10 hover:text-red-300"><Trash2 /></Button></AlertDialogTrigger><AlertDialogContent className="border-white/10 bg-[#202020] text-white"><AlertDialogHeader><AlertDialogTitle>Delete {product.name}?</AlertDialogTitle><AlertDialogDescription className="text-zinc-400">This removes the card for every viewer and cannot be undone.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel className="border-white/10 bg-transparent text-zinc-300 hover:bg-white/5 hover:text-white">Cancel</AlertDialogCancel><AlertDialogAction onClick={remove} className="bg-red-500 text-white hover:bg-red-400">Delete product</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
   </div>;
-  const linkKindClass = linkKind === "Figma" ? "border-violet-400/25 bg-violet-400/10 text-violet-300" : linkKind === "Prototype" ? "border-cyan-400/25 bg-cyan-400/10 text-cyan-300" : "border-emerald-400/25 bg-emerald-400/10 text-emerald-300";
-  const favicon = <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg border border-white/[0.07] bg-white/5 text-zinc-400">{faviconUrl && !faviconFailed ? <img src={faviconUrl} alt="" className="size-4 rounded-sm" onError={() => setFaviconFailed(true)} /> : <Link2 className="size-4" />}</span>;
-  const linkText = <TooltipProvider delayDuration={180}><Tooltip><TooltipTrigger asChild><button type="button" onClick={() => void copyField(product.link, "link")} className="min-w-0 flex-1 cursor-copy truncate text-left text-xs font-medium text-zinc-300 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/60 sm:text-sm">{displayLink}</button></TooltipTrigger><TooltipContent side="top" sideOffset={8} className="max-w-sm break-all bg-zinc-100 text-zinc-900">{fullLink}<span className="mt-1 block text-[0.68rem] text-zinc-500">Click to copy</span></TooltipContent></Tooltip></TooltipProvider>;
-  const kindBadge = <span className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.07em] ${linkKindClass}`}>{linkKind}</span>;
-  const openButton = <TooltipProvider delayDuration={180}><Tooltip><TooltipTrigger asChild><Button asChild size="sm" className="h-9 shrink-0 rounded-xl bg-orange-500 px-3 text-zinc-950 hover:bg-orange-400"><a href={fullLink} target="_blank" rel="noreferrer" onClick={openProduct}><ExternalLink /> Open</a></Button></TooltipTrigger><TooltipContent side="top" sideOffset={8} className="max-w-sm break-all bg-zinc-100 text-zinc-900">{product.password && linkKind !== "Site" ? "Copies the password, then opens " : "Open "}{fullLink}</TooltipContent></Tooltip></TooltipProvider>;
-  const passwordActions = product.password ? (
-    <TooltipProvider delayDuration={180}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Copy password"
-            onClick={() => void copyField(product.password, "password")}
-            className="relative size-8 shrink-0 rounded-lg text-zinc-400 hover:bg-[var(--card-soft)] hover:text-[var(--card-accent)]"
-          >
-            <KeyRound className="size-4" />
-            <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-orange-400" aria-hidden="true" />
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent side="top" sideOffset={8} className="max-w-xs break-all bg-zinc-100 font-mono text-xs tracking-wider text-zinc-900">
-          {product.password}
-          <span className="mt-1 block font-sans text-[0.68rem] font-normal tracking-normal text-zinc-500">Click to copy</span>
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
-  ) : null;
   const localPreview = useLocalPreview();
   const caseStudy = localPreview || PUBLIC_LOCKED_CASES.includes(product.name) ? CASE_STUDIES[product.name] : undefined;
   const inProgress = !caseStudy && IN_PROGRESS_CASES.includes(product.name);
+  const hasCaseStudy = Boolean(caseStudy || inProgress);
+  const caseStudyLocked = PUBLIC_LOCKED_CASES.includes(product.name);
+  const showFigmaOnCard = Boolean(figmaLink && (!hasCaseStudy || !websiteLink));
+  const cardsActionWidth = viewMode === "cards" ? "min-w-0 flex-1 justify-center" : "shrink-0";
+  const quietActionClass = `h-10 rounded-xl border border-white/[0.12] bg-white/[0.04] text-zinc-200 shadow-none hover:border-white/[0.2] hover:bg-white/[0.08] hover:text-white ${cardsActionWidth}`;
+  const figmaButton = figmaLink ? (
+    <TooltipProvider delayDuration={180}>
+      <div className={`inline-flex h-10 overflow-hidden rounded-xl border border-white/[0.12] bg-white/[0.04] text-zinc-200 transition-colors hover:border-white/[0.2] hover:bg-white/[0.08] hover:text-white ${cardsActionWidth}`}>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <a href={figmaLink} target="_blank" rel="noreferrer" onClick={openFigma} className="inline-flex h-full min-w-0 flex-1 items-center justify-center gap-2 px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-orange-400/70 focus-visible:ring-inset">
+              <FigmaMark />
+              Figma
+              <ExternalLink aria-hidden="true" className="size-3.5" />
+            </a>
+          </TooltipTrigger>
+          <TooltipContent side="top" sideOffset={8} className="max-w-sm break-all bg-zinc-100 text-zinc-900">Open {figmaLink}</TooltipContent>
+        </Tooltip>
+        {product.password && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                aria-label="Copy Figma password"
+                onClick={() => void copyField(product.password, "password")}
+                className="relative grid h-full w-10 shrink-0 place-items-center border-l border-white/[0.12] text-zinc-400 outline-none transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:ring-2 focus-visible:ring-orange-400/70 focus-visible:ring-inset"
+              >
+                <KeyRound className="size-4" />
+                <span className="absolute right-2 top-2 size-1.5 rounded-full bg-orange-400" aria-hidden="true" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="top" sideOffset={8} className="max-w-xs break-all bg-zinc-100 font-mono text-xs tracking-wider text-zinc-900">
+              {product.password}
+              <span className="mt-1 block font-sans text-[0.68rem] font-normal tracking-normal text-zinc-500">Click to copy</span>
+            </TooltipContent>
+          </Tooltip>
+        )}
+      </div>
+    </TooltipProvider>
+  ) : null;
+  const websiteButton = websiteLink ? <TooltipProvider delayDuration={180}><Tooltip><TooltipTrigger asChild><Button asChild size="sm" className={`${quietActionClass} px-3`}><a href={websiteLink} target="_blank" rel="noreferrer">Website<ExternalLink aria-hidden="true" className="size-3.5" /></a></Button></TooltipTrigger><TooltipContent side="top" sideOffset={8} className="max-w-sm break-all bg-zinc-100 text-zinc-900">Open {websiteLink}</TooltipContent></Tooltip></TooltipProvider> : null;
   const [progressOpen, setProgressOpen] = useState(false);
   const readCaseStudy = () => (inProgress ? setProgressOpen(true) : onOpenCaseStudy(product.name));
   const progressDialog = inProgress ? <CaseStudyInProgressDialog product={product} open={progressOpen} onOpenChange={setProgressOpen} /> : null;
-  const compactCaseStudySlot = (
-    <div className="grid size-9 shrink-0 place-items-center">
-      {caseStudy || inProgress ? (
-        <TooltipProvider delayDuration={180}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button type="button" aria-label="Case study" onClick={readCaseStudy} className="grid size-9 place-items-center rounded-lg text-[var(--card-accent)] transition hover:bg-white/5">
-                <BookOpen className="size-4" />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="top" sideOffset={8} className="bg-zinc-100 text-zinc-900">Case study</TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      ) : null}
-    </div>
-  );
 
   return (
     <article
@@ -573,13 +613,13 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
       style={cardStyle}
       onDragOver={(event) => { if (!isAdmin) return; event.preventDefault(); onDragOver(product.id); }}
       onDrop={(event) => { if (!isAdmin) return; event.preventDefault(); onDrop(product.id); }}
-      className={`group relative w-full overflow-hidden border bg-[#202020] shadow-[0_18px_55px_rgba(0,0,0,.22)] transition duration-200 ${viewMode === "cards" ? `row-span-4 mb-3.5 rounded-[1.4rem] ${editing ? "" : "grid grid-rows-subgrid"}` : "rounded-2xl"} ${draggingId === product.id ? "scale-[0.98] border-orange-500/30 opacity-45" : overId === product.id ? "border-orange-400 ring-2 ring-orange-500/35" : "border-white/[0.09] hover:-translate-y-0.5 hover:border-orange-500/25"}`}
+      className={`group relative w-full overflow-hidden border bg-[#202020] shadow-[0_18px_55px_rgba(0,0,0,.22)] transition duration-200 ${viewMode === "cards" ? `row-span-3 mb-3.5 rounded-[1.4rem] ${editing ? "" : "grid grid-rows-subgrid"}` : "rounded-2xl"} ${draggingId === product.id ? "scale-[0.98] border-orange-500/30 opacity-45" : overId === product.id ? "border-orange-400 ring-2 ring-orange-500/35" : "border-white/[0.09] hover:-translate-y-0.5 hover:border-orange-500/25"}`}
     >
       <div className="absolute inset-y-0 left-0 w-1 bg-[var(--card-accent)] opacity-90" />
       {pending && <div className="absolute inset-0 z-10 [&>article]:h-full [&>article]:border-0"><ProjectCardSkeleton viewMode={viewMode} /></div>}
-      <div className={`${pending ? "invisible " : ""}${viewMode === "cards" && !editing ? "row-span-4 grid grid-rows-subgrid gap-y-0 " : ""}${viewMode === "cards" || editing ? "p-4 sm:p-[1.125rem]" : "p-3 sm:p-3.5"}`}>
+      <div className={`${pending ? "invisible " : ""}${viewMode === "cards" && !editing ? "row-span-3 grid grid-rows-subgrid gap-y-0 " : ""}${viewMode === "cards" || editing ? "p-4 sm:p-[1.125rem]" : "p-3 sm:p-3.5"}`}>
         {editing ? (
-          <ProductForm initial={{ industry: product.industry, name: product.name, idea: product.idea, link: product.link, password: product.password, color: product.color ?? "orange", logoUrl: product.logoUrl ?? "", featured: Boolean(product.featured) }} saving={saving} token={token} onSave={update} onCancel={() => setEditing(false)} submitLabel="Save changes" />
+          <ProductForm initial={{ industry: product.industry, name: product.name, idea: product.idea, impact: product.impact ?? "", role: product.role || DEFAULT_PROJECT_ROLE, timeline: product.timeline || DEFAULT_PROJECT_TIMELINE, link: product.link, figmaLink, websiteLink, password: product.password, color: product.color ?? "orange", logoUrl: product.logoUrl ?? "", featured: Boolean(product.featured) }} saving={saving} token={token} onSave={update} onCancel={() => setEditing(false)} submitLabel="Save changes" />
         ) : (
           viewMode === "compact" ? (
             <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-[minmax(0,1fr)_minmax(17rem,22rem)] md:items-center">
@@ -590,52 +630,75 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
                     <h2 className="min-w-0 truncate text-base font-semibold text-zinc-50">{product.name}</h2>
                     {Boolean(product.featured) && <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-orange-500/30 bg-orange-500/15 px-1.5 py-px text-[0.6rem] font-semibold uppercase tracking-[0.07em] text-orange-300"><Sparkles className="size-2.5" />Featured</span>}
                   </div>
+                  <p className="mt-0.5 truncate text-xs font-medium text-zinc-500">{product.role || DEFAULT_PROJECT_ROLE} <span aria-hidden="true" className="text-zinc-600">·</span> {product.timeline || DEFAULT_PROJECT_TIMELINE}</p>
                   <p className="mt-0.5 line-clamp-2 text-sm leading-5 text-zinc-400 md:line-clamp-1">{product.idea}</p>
                   {tagBadges}
                 </div>
               </div>
               <div className="flex min-w-0 w-full flex-col gap-2">
-                <div className="flex min-w-0 w-full items-center gap-2.5">
-                  {compactCaseStudySlot}
-                  <div className="flex min-w-0 flex-1 items-center gap-1.5">
-                    <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden rounded-xl border border-white/[0.07] bg-black/20 px-2 py-1.5">{favicon}{linkText}{kindBadge}</div>
-                    {passwordActions}
-                    {openButton}
-                  </div>
+                <div className="flex min-w-0 w-full flex-wrap items-center justify-end gap-1.5">
+                  {showFigmaOnCard && figmaButton}
+                  {websiteButton}
+                  {hasCaseStudy && <Button
+                    type="button"
+                    size="sm"
+                    onClick={readCaseStudy}
+                    aria-label={inProgress ? "Case study in progress" : caseStudyLocked ? "Case study, password required" : "Case study"}
+                    title={inProgress ? "Case study in progress" : caseStudyLocked ? "Case study, password required" : undefined}
+                    className={inProgress ? "h-10 shrink-0 rounded-xl border border-orange-500/45 bg-orange-500/[0.06] px-3 font-medium text-orange-300 shadow-none hover:border-orange-400/60 hover:bg-orange-500/[0.1] hover:text-orange-200" : "h-10 shrink-0 rounded-xl bg-orange-500 px-3 font-semibold text-zinc-950 shadow-none hover:bg-orange-400"}
+                  >
+                    {inProgress ? <Hourglass aria-hidden="true" className="size-4" /> : caseStudyLocked ? <LockKeyhole aria-hidden="true" className="size-4" /> : <BookOpen aria-hidden="true" className="size-4" />}
+                    {inProgress ? "Case study soon" : "Case study"}
+                  </Button>}
                 </div>
                 {adminTools}
               </div>
             </div>
           ) : <>
-            <div className="mb-3.5 flex items-start justify-between gap-3 lg:min-h-[3.125rem]">
-              <div className="flex min-w-0 items-center gap-3">
+            <div className="mb-3.5 flex items-start gap-3 lg:min-h-[3.125rem]">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
                 <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl border border-[var(--card-border)] bg-[var(--card-soft)] text-[var(--card-accent)]">{product.logoUrl ? <img src={product.logoUrl} alt="" className="size-full object-cover" /> : <Layers3 className="size-4" />}</span>
-                <div className="min-w-0"><div className="mb-1 flex flex-wrap items-center gap-1.5">{Boolean(product.featured) && <span className="inline-flex items-center gap-1 rounded-md border border-orange-500/30 bg-orange-500/15 px-1.5 py-px text-[0.6rem] font-semibold uppercase tracking-[0.07em] text-orange-300"><Sparkles className="size-2.5" />Featured</span>}</div><h2 className="min-w-0 truncate text-lg font-semibold tracking-[-0.025em] text-zinc-50">{product.name}</h2></div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <h2 className="min-w-0 flex-1 truncate text-lg font-semibold tracking-[-0.025em] text-zinc-50">{product.name}</h2>
+                    {Boolean(product.featured) && <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-md border border-orange-500/30 bg-orange-500/15 px-1.5 py-px text-[0.6rem] font-semibold uppercase tracking-[0.07em] text-orange-300"><Sparkles className="size-2.5" />Featured</span>}
+                  </div>
+                  <p className="mt-0.5 truncate text-xs font-medium text-zinc-400">{product.role || DEFAULT_PROJECT_ROLE} <span aria-hidden="true" className="text-zinc-600">·</span> {product.timeline || DEFAULT_PROJECT_TIMELINE}</p>
+                </div>
               </div>
               {adminTools}
             </div>
-            <div className="mb-2.5 lg:min-h-[9.25rem]"><p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-zinc-500">Product idea</p><p title={product.idea} className="text-sm leading-5 text-zinc-300 [overflow-wrap:anywhere] md:[overflow-wrap:normal] lg:line-clamp-5">{product.idea}</p>{tagBadges}</div>
-            {/* Cards share four subgrid rows (header, idea, link, case study) with their row neighbour, so link rows line up. */}
-            <div className="flex min-w-0 items-center gap-1.5 self-start rounded-xl border border-white/[0.07] bg-black/20 p-2.5">
-                {favicon}
-                {linkText}
-                {kindBadge}
-                {passwordActions}
-                {openButton}
-              </div>
-            {caseStudy || inProgress ? (
-              <button
-                type="button"
-                onClick={readCaseStudy}
-                className="group/study mt-3.5 flex w-full items-center justify-center border-t border-white/[0.08] pt-3.5 text-sm font-medium text-[var(--card-accent)] underline-offset-4 hover:underline"
-              >
-                Read case study
-                <ArrowRight className="ml-1 size-4 transition-transform duration-200 group-hover/study:translate-x-1" />
-              </button>
-            ) : (
-              // Reserves the case-study row so every card keeps the same height across filters.
-              <div aria-hidden="true" className="mt-3.5 hidden h-[2.1875rem] md:block" />
-            )}
+            <div className="mb-2.5 lg:min-h-[7.5rem]">
+              <p title={product.idea} className="line-clamp-3 text-sm leading-5 text-zinc-300 [overflow-wrap:anywhere] md:[overflow-wrap:normal]">{product.idea}</p>
+              {product.impact && <div className="mt-2 flex min-w-0 items-center gap-2 text-xs">
+                <span className="shrink-0 font-semibold uppercase tracking-[0.1em] text-orange-400">Impact</span>
+                <span title={product.impact} className="min-w-0 truncate text-zinc-300">{product.impact}</span>
+              </div>}
+              {tagBadges}
+            </div>
+            {/* Cards share three subgrid rows (header, content, actions) with their row neighbour. */}
+            <div className="mt-2.5 flex min-w-0 flex-nowrap items-center gap-2 border-t border-white/[0.08] pt-3">
+              {hasCaseStudy && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={readCaseStudy}
+                  aria-label={inProgress ? "Read case study, in progress" : caseStudyLocked ? "Read case study, password required" : "Read case study"}
+                  title={inProgress ? "Case study in progress" : caseStudyLocked ? "Read case study, password required" : undefined}
+                  className={inProgress ? "h-10 min-w-0 flex-1 justify-center rounded-xl border border-orange-500/45 bg-orange-500/[0.06] px-4 font-medium text-orange-300 shadow-none hover:border-orange-400/60 hover:bg-orange-500/[0.1] hover:text-orange-200" : "group/study h-10 min-w-0 flex-1 justify-center rounded-xl bg-orange-500 px-4 font-semibold text-zinc-950 shadow-none hover:bg-orange-400"}
+                >
+                  {inProgress ? <Hourglass aria-hidden="true" className="size-4" /> : caseStudyLocked ? <LockKeyhole aria-hidden="true" className="size-4" /> : <BookOpen aria-hidden="true" className="size-4" />}
+                  {inProgress ? "Case study soon" : "Read case study"}
+                  {!inProgress && <ArrowRight className="size-4 transition-transform duration-200 group-hover/study:translate-x-1" />}
+                </Button>
+              )}
+              {(showFigmaOnCard || Boolean(websiteLink)) && (
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                  {showFigmaOnCard && figmaButton}
+                  {websiteButton}
+                </div>
+              )}
+            </div>
           </>
         )}
       </div>
@@ -697,7 +760,7 @@ export default function ProductBoard() {
       : fallback;
   }, [activeCase]);
   const loadProducts = useCallback(async () => {
-    try { const response = await boardFetch("/api/products", { cache: "no-store" }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Could not load products"); setProducts(payload.products); setError(""); }
+    try { const response = await boardFetch("/api/products", { cache: "no-store" }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Could not load products"); const localImpacts = readLocalTextDrafts(LOCAL_IMPACT_CACHE_KEY); const localRoles = readLocalTextDrafts(LOCAL_ROLE_CACHE_KEY); const localTimelines = readLocalTextDrafts(LOCAL_TIMELINE_CACHE_KEY); const localFigmaLinks = readLocalTextDrafts(LOCAL_FIGMA_LINK_CACHE_KEY); const localWebsiteLinks = readLocalTextDrafts(LOCAL_WEBSITE_LINK_CACHE_KEY); const nextProducts = Array.isArray(payload.products) ? payload.products.map((product: Product) => { const legacyLink = String(product.link || ""); const legacyIsFigma = legacyLink && getLinkKind(legacyLink) !== "Site"; return { ...product, impact: String(product.impact || localImpacts[String(product.id)] || ""), role: String(product.role || localRoles[String(product.id)] || DEFAULT_PROJECT_ROLE), timeline: String(product.timeline || localTimelines[String(product.id)] || DEFAULT_PROJECT_TIMELINE), figmaLink: String(product.figmaLink || localFigmaLinks[String(product.id)] || (legacyIsFigma ? legacyLink : "")), websiteLink: String(product.websiteLink || localWebsiteLinks[String(product.id)] || (!legacyIsFigma ? legacyLink : "")) }; }) : []; setProducts(nextProducts); setError(""); }
     catch (loadError) { setError(loadError instanceof Error ? loadError.message : "Could not load products"); }
     finally { setLoading(false); }
   }, []);
@@ -764,16 +827,16 @@ export default function ProductBoard() {
     });
 
     if (token) {
-      const productFields = { industry: { type: "string", description: "Comma-separated industry tags, for example AI, B2B, Branding" }, name: { type: "string" }, idea: { type: "string" }, link: { type: "string" }, password: { type: "string" }, color: { type: "string", enum: Object.keys(COLOR_THEMES) }, logoUrl: { type: "string", description: "Optional public image URL for the product logo" }, featured: { type: "boolean", description: "Keep this project above regular projects" } };
+      const productFields = { industry: { type: "string", description: "Comma-separated industry tags, for example AI, B2B, Branding" }, name: { type: "string" }, idea: { type: "string" }, impact: { type: "string", description: "Optional one-line outcome shown on the card" }, role: { type: "string", description: "Role on this project" }, timeline: { type: "string", description: "Work dates shown on the card" }, figmaLink: { type: "string", description: "Optional Figma design or prototype URL" }, websiteLink: { type: "string", description: "Optional public website URL" }, link: { type: "string", description: "Legacy fallback URL" }, password: { type: "string" }, color: { type: "string", enum: Object.keys(COLOR_THEMES) }, logoUrl: { type: "string", description: "Optional public image URL for the product logo" }, featured: { type: "boolean", description: "Keep this project above regular projects" } };
       register({
         name: "add_product_badge", title: "Add product badge", description: "Add a product card to the shared board. Owner access is required.",
-        inputSchema: { type: "object", properties: productFields, required: ["industry", "name", "idea", "link"], additionalProperties: false }, annotations: { readOnlyHint: false, untrustedContentHint: false },
-        async execute(input) { const draft = { industry: String(input.industry ?? ""), name: String(input.name ?? ""), idea: String(input.idea ?? ""), link: normaliseLink(String(input.link ?? "")), password: String(input.password ?? ""), color: String(input.color ?? "orange"), logoUrl: String(input.logoUrl ?? ""), featured: Boolean(input.featured) }; const response = await boardFetch("/api/products", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-token": token }, body: JSON.stringify(draft) }); if (!response.ok) throw new Error((await response.json()).error || "Create failed"); await loadProducts(); return { created: true, name: draft.name }; },
+        inputSchema: { type: "object", properties: productFields, required: ["industry", "name", "idea"], additionalProperties: false }, annotations: { readOnlyHint: false, untrustedContentHint: false },
+        async execute(input) { const figmaLink = String(input.figmaLink ?? "").trim(); const websiteLink = String(input.websiteLink ?? "").trim(); const legacyLink = String(input.link ?? "").trim(); const draft = { industry: String(input.industry ?? ""), name: String(input.name ?? ""), idea: String(input.idea ?? ""), impact: String(input.impact ?? ""), role: String(input.role ?? DEFAULT_PROJECT_ROLE), timeline: String(input.timeline ?? DEFAULT_PROJECT_TIMELINE), link: normaliseLink(legacyLink || figmaLink || websiteLink), figmaLink: figmaLink ? normaliseLink(figmaLink) : "", websiteLink: websiteLink ? normaliseLink(websiteLink) : "", password: String(input.password ?? ""), color: String(input.color ?? "orange"), logoUrl: String(input.logoUrl ?? ""), featured: Boolean(input.featured) }; const response = await boardFetch("/api/products", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-token": token }, body: JSON.stringify(draft) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Create failed"); const id = Number(payload.product?.id); if (Number.isSafeInteger(id) && id > 0) { writeLocalTextDraft(LOCAL_IMPACT_CACHE_KEY, id, draft.impact); writeLocalTextDraft(LOCAL_ROLE_CACHE_KEY, id, draft.role); writeLocalTextDraft(LOCAL_TIMELINE_CACHE_KEY, id, draft.timeline); writeLocalTextDraft(LOCAL_FIGMA_LINK_CACHE_KEY, id, draft.figmaLink); writeLocalTextDraft(LOCAL_WEBSITE_LINK_CACHE_KEY, id, draft.websiteLink); } await loadProducts(); return { created: true, name: draft.name }; },
       });
       register({
         name: "update_product_badge", title: "Update product badge", description: "Update one shared product card by its numeric ID. Owner access is required.",
-        inputSchema: { type: "object", properties: { id: { type: "integer" }, ...productFields }, required: ["id", "industry", "name", "idea", "link"], additionalProperties: false }, annotations: { readOnlyHint: false, untrustedContentHint: false },
-        async execute(input) { const id = Number(input.id); const draft = { industry: String(input.industry ?? ""), name: String(input.name ?? ""), idea: String(input.idea ?? ""), link: normaliseLink(String(input.link ?? "")), password: String(input.password ?? ""), color: String(input.color ?? "orange"), logoUrl: String(input.logoUrl ?? ""), featured: Boolean(input.featured) }; const response = await boardFetch(`/api/products/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json", "x-admin-token": token }, body: JSON.stringify(draft) }); if (!response.ok) throw new Error((await response.json()).error || "Update failed"); await loadProducts(); return { updated: true, id }; },
+        inputSchema: { type: "object", properties: { id: { type: "integer" }, ...productFields }, required: ["id", "industry", "name", "idea"], additionalProperties: false }, annotations: { readOnlyHint: false, untrustedContentHint: false },
+        async execute(input) { const id = Number(input.id); const figmaLink = String(input.figmaLink ?? "").trim(); const websiteLink = String(input.websiteLink ?? "").trim(); const legacyLink = String(input.link ?? "").trim(); const draft = { industry: String(input.industry ?? ""), name: String(input.name ?? ""), idea: String(input.idea ?? ""), impact: String(input.impact ?? ""), role: String(input.role ?? DEFAULT_PROJECT_ROLE), timeline: String(input.timeline ?? DEFAULT_PROJECT_TIMELINE), link: normaliseLink(legacyLink || figmaLink || websiteLink), figmaLink: figmaLink ? normaliseLink(figmaLink) : "", websiteLink: websiteLink ? normaliseLink(websiteLink) : "", password: String(input.password ?? ""), color: String(input.color ?? "orange"), logoUrl: String(input.logoUrl ?? ""), featured: Boolean(input.featured) }; const response = await boardFetch(`/api/products/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json", "x-admin-token": token }, body: JSON.stringify(draft) }); if (!response.ok) throw new Error((await response.json()).error || "Update failed"); writeLocalTextDraft(LOCAL_IMPACT_CACHE_KEY, id, draft.impact); writeLocalTextDraft(LOCAL_ROLE_CACHE_KEY, id, draft.role); writeLocalTextDraft(LOCAL_TIMELINE_CACHE_KEY, id, draft.timeline); writeLocalTextDraft(LOCAL_FIGMA_LINK_CACHE_KEY, id, draft.figmaLink); writeLocalTextDraft(LOCAL_WEBSITE_LINK_CACHE_KEY, id, draft.websiteLink); await loadProducts(); return { updated: true, id }; },
       });
       register({
         name: "delete_product_badge", title: "Delete product badge", description: "Permanently delete one product card by its numeric ID. Owner access is required.",
@@ -796,7 +859,7 @@ export default function ProductBoard() {
 
   async function create(draft: ProductDraft) {
     setSaving(true);
-    try { const response = await boardFetch("/api/products", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-token": token }, body: JSON.stringify(draft) }); if (!response.ok) throw new Error((await response.json()).error || "Create failed"); await loadProducts(); setAdding(false); toast.success("Product added"); }
+    try { const response = await boardFetch("/api/products", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-token": token }, body: JSON.stringify(draft) }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Create failed"); const id = Number(payload.product?.id); if (Number.isSafeInteger(id) && id > 0) { writeLocalTextDraft(LOCAL_IMPACT_CACHE_KEY, id, draft.impact); writeLocalTextDraft(LOCAL_ROLE_CACHE_KEY, id, draft.role); writeLocalTextDraft(LOCAL_TIMELINE_CACHE_KEY, id, draft.timeline); writeLocalTextDraft(LOCAL_FIGMA_LINK_CACHE_KEY, id, draft.figmaLink); writeLocalTextDraft(LOCAL_WEBSITE_LINK_CACHE_KEY, id, draft.websiteLink); } await loadProducts(); setAdding(false); toast.success("Product added"); }
     catch (createError) { toast.error(createError instanceof Error ? createError.message : "Create failed"); }
     finally { setSaving(false); }
   }

@@ -15,9 +15,11 @@ Create a public, Notion-embeddable project access board that lets recruiters and
 Each project supports:
 
 - Product name.
+- Role and timeline, shown under the name. Defaults are Lead Product Designer and 2024–2025.
 - Product idea/short description.
+- Optional one-line impact.
 - One or more industry/category tags, entered as comma-separated values.
-- Public HTTP(S) link.
+- Optional Figma link and optional website link. The original link remains a fallback when those are empty.
 - Optional password.
 - Optional uploaded logo.
 - Selectable card color: orange, blue, emerald, violet, rose, or cyan.
@@ -40,11 +42,9 @@ Each project supports:
 - View mode, selected category, and scroll position persist within the browser session. In a new session, the star-shaped Featured filter before `All` is selected by default and shows only featured projects.
 - Cards view uses two columns on desktop and one column on mobile. Cards fill left to right, then the next row (not masonry).
 - Compact view uses a two-column row from 768px (identity | actions) and stacks on phones. Titles stay on one truncated line; long URLs show host plus short path segments (Figma file keys are omitted), with the full URL in the tooltip.
-- Industry tags appear directly below Product Idea and remain visually secondary.
+- Industry tags appear under the idea, after the Impact line when one is set, and remain visually secondary.
 - Featured projects appear before regular projects and display a Featured badge.
-- A project link shows its favicon, truncated URL, and a `Site`, `Figma`, or `Prototype` resource badge.
-- Clicking the visible URL copies the full URL; hover/focus exposes the full URL in a tooltip. There is no separate Copy button on any card.
-- A clear `Open` action opens the resource in a new tab. For Figma/Prototype cards with a password, `Open` copies the password in the same click (before navigation) and shows a `Password copied` toast. Site cards never write to the clipboard on Open.
+- Cards view actions sit on one row: an orange `Read case study` button when a case study exists, otherwise that slot is empty; `Case study soon` when the study is still unpublished off localhost; a Figma button and a Website button when those links exist. A password-gated public case study shows a lock on Read case study. The Figma button keeps a key that copies the stored password. Website opens in a new tab and does not copy a password.
 - Password copy uses a toast only, so the row does not shift.
 - Empty passwords render no key control.
 - The HisLovers card uses a centered `Read case study →` action in Cards view and a reserved icon slot left of the access pill in Compact view. Opening it navigates to a case-study page (`?case=HisLovers`) with the title `HisLovers - Case Study.`, the period `Mar 2023 - Aug 2024 · 1 yr 6 mos`, and an X control that returns to the board.

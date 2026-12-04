@@ -1,5 +1,9 @@
 # Product Badge Board — Changelog
 
+## 2026-12-04 — Cards show role, impact, and separate links
+
+- Each card shows the role and dates under the name, and an Impact line when one is set. The actions are Read case study (or Case study soon), plus Figma and Website when those links exist. A locked public case study shows a lock on the button. The Figma password key stays on the Figma button.
+
 ## 2026-12-03 — bloBrew case study opens from GitHub Pages
 
 - bloBrew on the public board opens its case study behind the same password gate as HisLovers, instead of the "Case study in progress" notice. The page is the encrypted bundle in `site/locked-case-studies/blobrew/`. Localhost still opens the case study directly.
