@@ -609,10 +609,10 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
   const [progressOpen, setProgressOpen] = useState(false);
   const readCaseStudy = () => (inProgress ? setProgressOpen(true) : onOpenCaseStudy(product.name));
   const progressDialog = inProgress ? <CaseStudyInProgressDialog product={product} open={progressOpen} onOpenChange={setProgressOpen} /> : null;
-  const impactPlate = product.impact ? (
-    <p title={product.impact} className="mt-2.5 flex min-w-0 items-center gap-2.5 rounded-lg bg-white/[0.045] px-3 py-2 text-sm text-zinc-200">
-      <TrendingUp aria-hidden="true" className="size-3.5 shrink-0 text-orange-400" />
-      <span className="min-w-0 truncate">{product.impact}</span>
+  const impactPlate = viewMode === "cards" && product.impact ? (
+    <p title={product.impact} className="mt-2.5 flex min-w-0 items-start gap-2.5 rounded-lg bg-white/[0.045] px-3 py-2 text-sm leading-5 text-zinc-200">
+      <TrendingUp aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-orange-400" />
+      <span className="min-w-0">{product.impact}</span>
     </p>
   ) : null;
   const iconActionClass = "grid size-10 shrink-0 place-items-center rounded-xl border border-white/[0.12] bg-white/[0.04] text-zinc-200";
@@ -644,7 +644,6 @@ function ProductCard({ product, viewMode, isAdmin, token, onChanged, draggingId,
                   </div>
                   <p className="mt-0.5 truncate text-xs font-medium text-zinc-500">{product.role || DEFAULT_PROJECT_ROLE} <span aria-hidden="true" className="text-zinc-600">·</span> {product.timeline || DEFAULT_PROJECT_TIMELINE}</p>
                   <p className="mt-0.5 line-clamp-1 text-sm leading-5 text-zinc-400">{product.idea}</p>
-                  {impactPlate}
                   {tagBadges}
                 </div>
               </div>

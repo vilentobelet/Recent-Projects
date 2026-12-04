@@ -1,5 +1,9 @@
 # Product Badge Board — Changelog
 
+## 2026-12-04 — Impact wraps in Cards and stays out of Compact
+
+- Cards view lets the Impact line wrap on a narrow screen. Compact view no longer shows Impact on desktop or on a phone.
+
 ## 2026-12-04 — Impact travels with the public board
 
 - The live product API does not return Impact, so a phone never saw lines that existed only in the computer browser. The Fieldnode Design System outcome now ships in the public board and shows on every device.

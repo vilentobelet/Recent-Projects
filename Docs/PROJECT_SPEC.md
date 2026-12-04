@@ -17,7 +17,7 @@ Each project supports:
 - Product name.
 - Role and timeline, shown under the name. Defaults are Lead Product Designer and 2024–2025.
 - Product idea/short description.
-- Optional impact, shown under the idea as a quiet plate: a small orange trend icon and one line of text. The full line is available on hover.
+- Optional impact, shown only in Cards view under the idea as a quiet plate: a small orange trend icon and the outcome, wrapping onto the next line on a narrow card. Compact view does not show Impact.
 - One or more industry/category tags, entered as comma-separated values.
 - Optional Figma link and optional website link. The original link remains a fallback when those are empty.
 - Optional password.
@@ -41,7 +41,7 @@ Each project supports:
 - The owner badge, portfolio badge, and Cards/Compact toggle are equal-height controls aligned with the `Recent Projects.` headline on desktop.
 - View mode, selected category, and scroll position persist within the browser session. In a new session, the star-shaped Featured filter before `All` is selected by default and shows only featured projects.
 - Cards view uses two columns on desktop and one column on mobile. Cards fill left to right, then the next row (not masonry).
-- Compact view uses a two-column row from 768px (identity | actions) and stacks on phones. Titles and the idea stay on one truncated line. Phones show the Impact plate when it is set, hide the tag row, and reduce Figma, the password key, and Website to icon buttons beside the case-study action. Desktop compact keeps the labeled buttons and the tag row.
+- Compact view uses a two-column row from 768px (identity | actions) and stacks on phones. Titles and the idea stay on one truncated line. Impact is not shown. Phones hide the tag row and reduce Figma, the password key, and Website to icon buttons beside the case-study action. Desktop compact keeps the labeled buttons and the tag row.
 - Industry tags appear under the idea, after the Impact plate when one is set, and remain visually secondary.
 - Featured projects appear before regular projects and display a Featured badge.
 - Cards view actions sit on one row: an orange `Read case study` button when a case study exists, otherwise that slot is empty; `Case study soon` when the study is still unpublished off localhost; a Figma button and a Website button when those links exist. A password-gated public case study shows a lock on Read case study. The Figma button keeps a key that copies the stored password. Website opens in a new tab and does not copy a password.
